@@ -92,6 +92,31 @@ describe("sidebar module permissions", () => {
     ]);
   });
 
+  const KADEME_KEY = "kademe-yonetimi";
+  const WORK_TRACKING_ITEM = { key: "kademe-is-takip-paneli" };
+  const MATERIAL_TRACKING_ITEM = { key: "malzeme-talepleri-takip-paneli" };
+  const kademeTrackingMenu = [
+    {
+      key: KADEME_KEY,
+      children: [WORK_TRACKING_ITEM, MATERIAL_TRACKING_ITEM],
+    },
+  ];
+
+  it("hides kademe tracking panels when only Kademe Yönetimi is returned", () => {
+    const result = filterMenuItemsByModules(kademeTrackingMenu, new Set(["kademeYonetimi"]));
+
+    expect(result).toEqual([]);
+  });
+
+  it("shows kademe tracking panels by assigned work and material request permissions", () => {
+    expect(filterMenuItemsByModules(kademeTrackingMenu, new Set(["kademeYonetimi", "atananIsler"]))).toEqual([
+      { key: KADEME_KEY, children: [WORK_TRACKING_ITEM] },
+    ]);
+    expect(filterMenuItemsByModules(kademeTrackingMenu, new Set(["kademeYonetimi", "malzemeTalepleri"]))).toEqual([
+      { key: KADEME_KEY, children: [MATERIAL_TRACKING_ITEM] },
+    ]);
+  });
+
   it("removes section headers that have no visible menu items", () => {
     const items = [
       { key: "empty-section", type: "group" },

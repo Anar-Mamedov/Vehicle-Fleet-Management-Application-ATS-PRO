@@ -124,9 +124,9 @@ export const MENU_MODULE_BY_KEY = {
   "kademe-yonetimi": "kademeYonetimi",
   "kademe-tanimlari": "kademeTanimlari",
   "kademe-is-emirleri": "isEmirleri",
-  // Backend takip paneli modüllerini tanımlayana kadar üst menünün ("kademeYonetimi") yetkisiyle görünür.
-  "kademe-is-takip-paneli": ["kademeIsTakipPaneli", "kademeYonetimi"],
-  "malzeme-talepleri-takip-paneli": ["malzemeTalepleriTakipPaneli", "kademeYonetimi"],
+  // Takip panelleri, rol ekranındaki "Atanan İşler" ve "Malzeme Talepleri" yetkileriyle görünür.
+  "kademe-is-takip-paneli": "atananIsler",
+  "malzeme-talepleri-takip-paneli": "malzemeTalepleri",
   "arac-giris-cikis-kontrolleri": "aracGirisCikisKontrolleri",
   "kontrol-islemleri": "kontrolIslemleri",
   "kontrol-gecmisi": "kontrolGecmisi",
