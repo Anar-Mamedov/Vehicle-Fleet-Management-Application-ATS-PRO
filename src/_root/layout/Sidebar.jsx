@@ -127,11 +127,10 @@ export const MENU_MODULE_BY_KEY = {
   // Backend takip paneli modüllerini tanımlayana kadar üst menünün ("kademeYonetimi") yetkisiyle görünür.
   "kademe-is-takip-paneli": ["kademeIsTakipPaneli", "kademeYonetimi"],
   "malzeme-talepleri-takip-paneli": ["malzemeTalepleriTakipPaneli", "kademeYonetimi"],
-  // Araç Giriş-Çıkış Kontrolleri ayrı bir ana menüdür; backend bu modülleri tanımlayana kadar Kademe Yönetimi ("kademeYonetimi") yetkisiyle görünür.
-  "arac-giris-cikis-kontrolleri": ["aracGirisCikisKontrolleri", "kademeYonetimi"],
-  "kontrol-islemleri": ["kontrolIslemleri", "kademeYonetimi"],
-  "kontrol-gecmisi": ["kontrolGecmisi", "kademeYonetimi"],
-  "form-sablonlari": ["formSablonlari", "kademeYonetimi"],
+  "arac-giris-cikis-kontrolleri": "aracGirisCikisKontrolleri",
+  "kontrol-islemleri": "kontrolIslemleri",
+  "kontrol-gecmisi": "kontrolGecmisi",
+  "form-sablonlari": "formSablonlari",
   role_definitions: ["rolTanimlari", "yonetim"],
   settings_modal_trigger: "ayarlar",
 };

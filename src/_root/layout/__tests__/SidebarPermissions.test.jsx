@@ -64,6 +64,34 @@ describe("sidebar module permissions", () => {
     expect(result).toEqual(items);
   });
 
+  const VEHICLE_CHECKS_KEY = "arac-giris-cikis-kontrolleri";
+  const CHECK_OPERATIONS_ITEM = { key: "kontrol-islemleri" };
+  const CHECK_HISTORY_ITEM = { key: "kontrol-gecmisi" };
+  const FORM_TEMPLATES_ITEM = { key: "form-sablonlari" };
+  const vehicleChecksMenu = [
+    {
+      key: VEHICLE_CHECKS_KEY,
+      children: [CHECK_OPERATIONS_ITEM, CHECK_HISTORY_ITEM, FORM_TEMPLATES_ITEM],
+    },
+  ];
+
+  it("hides vehicle entry-exit checks when only Kademe Yönetimi is returned", () => {
+    const result = filterMenuItemsByModules(vehicleChecksMenu, new Set(["kademeYonetimi"]));
+
+    expect(result).toEqual([]);
+  });
+
+  it("shows vehicle entry-exit check pages by their own API modules", () => {
+    const result = filterMenuItemsByModules(vehicleChecksMenu, new Set(["aracGirisCikisKontrolleri", "kontrolIslemleri", "formSablonlari"]));
+
+    expect(result).toEqual([
+      {
+        key: VEHICLE_CHECKS_KEY,
+        children: [CHECK_OPERATIONS_ITEM, FORM_TEMPLATES_ITEM],
+      },
+    ]);
+  });
+
   it("removes section headers that have no visible menu items", () => {
     const items = [
       { key: "empty-section", type: "group" },
