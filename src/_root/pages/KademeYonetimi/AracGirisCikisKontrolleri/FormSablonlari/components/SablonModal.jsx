@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
-import { Button, Modal, Spin, message } from "antd";
+import { Button, Modal, Spin } from "antd";
 import { SaveOutlined } from "@ant-design/icons";
 import { t } from "i18next";
 import TextInput from "../../../../../components/form/inputs/TextInput";
@@ -13,7 +13,8 @@ import LokasyonTablo from "../../../../../components/form/LokasyonTable";
 import FormField from "../../../KademeTanimlari/components/FormField";
 import { hintStyle } from "../../../KademeTanimlari/components/uiStyles";
 import { AddFormTemplateItemService, GetFormTemplateItemByIdService, UpdateFormTemplateItemService } from "../../../../../../api/services/aracKontrol/formTemplateServices";
-import { getHataMesaji, isBasariliYanit } from "../../apiYardimcilari";
+import { showApiBasariMesaji, showApiHataMesaji } from "../../../../../../utils/apiMesajlari";
+import { isBasariliYanit } from "../../apiYardimcilari";
 import { SABLON_MODAL_MODU, getKontrolYonuOptions, getVarlikTipiOptions } from "../constants";
 import { buildSablonBody, getDefaultSablonValues, getKopyaSablonFormValues, getSablonFormValues } from "../formHelpers";
 import KontrolMaddeleri from "./KontrolMaddeleri";
@@ -52,13 +53,13 @@ const SablonModal = ({ open, mod, sablonId, onClose, onSaved }) => {
       .then((res) => {
         if (ignore) return;
         if (!res?.data?.siraNo) {
-          message.error(getHataMesaji(res));
+          showApiHataMesaji(res);
           return;
         }
         reset(mod === SABLON_MODAL_MODU.KOPYALA ? getKopyaSablonFormValues(res.data) : getSablonFormValues(res.data));
       })
       .catch((error) => {
-        if (!ignore) message.error(getHataMesaji(error));
+        if (!ignore) showApiHataMesaji(error);
       })
       .finally(() => {
         if (!ignore) setLoading(false);
@@ -82,15 +83,15 @@ const SablonModal = ({ open, mod, sablonId, onClose, onSaved }) => {
       const response = body.siraNo > 0 ? await UpdateFormTemplateItemService(body) : await AddFormTemplateItemService(body);
 
       if (!isBasariliYanit(response)) {
-        message.error(getHataMesaji(response));
+        showApiHataMesaji(response);
         return;
       }
 
-      message.success(t("islemBasarili"));
+      showApiBasariMesaji(response);
       closeModal();
       onSaved();
     } catch (error) {
-      message.error(getHataMesaji(error));
+      showApiHataMesaji(error);
     } finally {
       setSaving(false);
     }

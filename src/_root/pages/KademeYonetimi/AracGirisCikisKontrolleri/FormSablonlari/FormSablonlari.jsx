@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
-import { Button, Input, Spin, message } from "antd";
+import { Button, Input, Spin } from "antd";
 import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import { t } from "i18next";
 import { formatNumberWithLocale } from "../../../../../hooks/FormattedNumber";
@@ -9,7 +9,8 @@ import { includesSearchText } from "../../../../../utils/searchUtils";
 import SelectInput from "../../../../components/form/selects/SelectInput";
 import { GetFormTemplateItemByIdService, GetFormTemplateListService, UpdateFormTemplateItemService } from "../../../../../api/services/aracKontrol/formTemplateServices";
 import { TakipKartIzgarasi } from "../../components/TakipKarti";
-import { getHataMesaji, isBasariliYanit } from "../apiYardimcilari";
+import { showApiBasariMesaji, showApiHataMesaji } from "../../../../../utils/apiMesajlari";
+import { isBasariliYanit } from "../apiYardimcilari";
 import { SABLON_DURUM_FILTRESI, SABLON_MODAL_MODU, YENI_KONTROL_SABLON_STATE, getSablonDurumFiltreOptions, getVarlikTipiOptions } from "./constants";
 import { buildSablonBody, getSablonFormValues } from "./formHelpers";
 import SablonKarti from "./components/SablonKarti";
@@ -41,12 +42,12 @@ const FormSablonlari = () => {
     try {
       const response = await GetFormTemplateListService();
       if (!Array.isArray(response?.data)) {
-        message.error(getHataMesaji(response));
+        showApiHataMesaji(response);
         return;
       }
       setSablonlar(response.data);
     } catch (error) {
-      message.error(getHataMesaji(error));
+      showApiHataMesaji(error);
     } finally {
       setLoading(false);
     }
@@ -74,21 +75,21 @@ const FormSablonlari = () => {
     try {
       const detay = await GetFormTemplateItemByIdService(sablon.siraNo);
       if (!detay?.data?.siraNo) {
-        message.error(getHataMesaji(detay));
+        showApiHataMesaji(detay);
         return;
       }
 
       const values = getSablonFormValues(detay.data);
       const response = await UpdateFormTemplateItemService(buildSablonBody({ ...values, durum: !values.durum }));
       if (!isBasariliYanit(response)) {
-        message.error(getHataMesaji(response));
+        showApiHataMesaji(response);
         return;
       }
 
-      message.success(t("islemBasarili"));
+      showApiBasariMesaji(response);
       fetchSablonlar();
     } catch (error) {
-      message.error(getHataMesaji(error));
+      showApiHataMesaji(error);
     } finally {
       setDurumDegisenSablonId(null);
     }
