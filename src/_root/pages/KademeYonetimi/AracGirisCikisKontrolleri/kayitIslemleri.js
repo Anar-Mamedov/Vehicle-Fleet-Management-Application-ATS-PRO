@@ -1,17 +1,12 @@
 import { Modal } from "antd";
 import { t } from "i18next";
 import { CancelRecordItemByIdService, DeleteRecordItemByIdService } from "../../../../api/services/aracKontrol/checkRecordServices";
-import { showApiBasariMesaji, showApiHataMesaji } from "../../../../utils/apiMesajlari";
-import { isBasariliYanit } from "./apiYardimcilari";
+import { showApiHataMesaji, showApiSonucMesaji } from "../../../../utils/apiMesajlari";
 
 const islemiCalistir = async (service, onBasarili) => {
   try {
     const response = await service();
-    if (!isBasariliYanit(response)) {
-      showApiHataMesaji(response);
-      return;
-    }
-    showApiBasariMesaji(response);
+    if (!showApiSonucMesaji(response)) return;
     onBasarili();
   } catch (error) {
     showApiHataMesaji(error);
