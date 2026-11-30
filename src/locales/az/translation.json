@@ -1693,5 +1693,19 @@
   "kontrolEdenPersonel": "Yoxlayan Əməkdaş",
   "kontrolTarihiVeSaati": "Yoxlama Tarixi və Saatı",
   "maddeTamamlandi": "{{cevaplanan}} / {{toplam}} bənd tamamlandı",
-  "uygunsuzlukAciklamasi": "Uyğunsuzluq Təsviri"
+  "uygunsuzlukAciklamasi": "Uyğunsuzluq Təsviri",
+  "kontrolGecmisi": "Yoxlama Tarixçəsi",
+  "toplamKontrol": "Ümumi Yoxlama",
+  "uygunKontrol": "Uyğun Yoxlama",
+  "uygunsuzlukTespitEdilen": "Uyğunsuzluq Aşkarlanan",
+  "uygunlukOrani": "Uyğunluq Faizi",
+  "uygunsuzluklariGoruntule": "Uyğunsuzluqlara Bax",
+  "kontrolKaydiniIptalEt": "Yoxlama Qeydini Ləğv Et",
+  "duzeltmeKaydiEkle": "Düzəliş Qeydi Əlavə Et",
+  "giderildiOlarakIsaretle": "Aradan Qaldırıldı Kimi İşarələ",
+  "gecersizOlarakIsaretle": "Etibarsız Kimi İşarələ",
+  "uygunsuzlukIslemiYapilamaz": "Bu qeyddə uyğunsuzluq əməliyyatı aparıla bilməz; keçid qərarı dəyişmiş ola bilər.",
+  "acikUygunsuzlukYok": "Açıq uyğunsuzluq yoxdur",
+  "uygunsuzlukAcik": "Açıq",
+  "cozumNotuGerekce": "Həll Qeydi / Səbəb"
 }

@@ -2122,5 +2122,19 @@
   "kontrolEdenPersonel": "Inspecting Staff",
   "kontrolTarihiVeSaati": "Inspection Date and Time",
   "maddeTamamlandi": "{{cevaplanan}} / {{toplam}} items completed",
-  "uygunsuzlukAciklamasi": "Non-compliance Description"
+  "uygunsuzlukAciklamasi": "Non-compliance Description",
+  "kontrolGecmisi": "Inspection History",
+  "toplamKontrol": "Total Inspections",
+  "uygunKontrol": "Compliant Inspections",
+  "uygunsuzlukTespitEdilen": "Non-compliance Detected",
+  "uygunlukOrani": "Compliance Rate",
+  "uygunsuzluklariGoruntule": "View Non-compliances",
+  "kontrolKaydiniIptalEt": "Cancel Inspection Record",
+  "duzeltmeKaydiEkle": "Add Correction Record",
+  "giderildiOlarakIsaretle": "Mark as Resolved",
+  "gecersizOlarakIsaretle": "Mark as Invalid",
+  "uygunsuzlukIslemiYapilamaz": "Non-compliance actions are not available for this record; its passage decision may have changed.",
+  "acikUygunsuzlukYok": "No open non-compliance",
+  "uygunsuzlukAcik": "Open",
+  "cozumNotuGerekce": "Resolution Note / Reason"
 }

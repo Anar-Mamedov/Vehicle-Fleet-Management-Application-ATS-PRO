@@ -2353,5 +2353,19 @@
   "kontrolEdenPersonel": "Kontrol Eden Personel",
   "kontrolTarihiVeSaati": "Kontrol Tarihi ve Saati",
   "maddeTamamlandi": "{{cevaplanan}} / {{toplam}} madde tamamlandı",
-  "uygunsuzlukAciklamasi": "Uygunsuzluk Açıklaması"
+  "uygunsuzlukAciklamasi": "Uygunsuzluk Açıklaması",
+  "kontrolGecmisi": "Kontrol Geçmişi",
+  "toplamKontrol": "Toplam Kontrol",
+  "uygunKontrol": "Uygun Kontrol",
+  "uygunsuzlukTespitEdilen": "Uygunsuzluk Tespit Edilen",
+  "uygunlukOrani": "Uygunluk Oranı",
+  "uygunsuzluklariGoruntule": "Uygunsuzlukları Görüntüle",
+  "kontrolKaydiniIptalEt": "Kontrol Kaydını İptal Et",
+  "duzeltmeKaydiEkle": "Düzeltme Kaydı Ekle",
+  "giderildiOlarakIsaretle": "Giderildi Olarak İşaretle",
+  "gecersizOlarakIsaretle": "Geçersiz Olarak İşaretle",
+  "uygunsuzlukIslemiYapilamaz": "Bu kayıtta uygunsuzluk işlemi yapılamaz; geçiş kararı değişmiş olabilir.",
+  "acikUygunsuzlukYok": "Açık uygunsuzluk yok",
+  "uygunsuzlukAcik": "Açık",
+  "cozumNotuGerekce": "Çözüm Notu / Gerekçe"
 }

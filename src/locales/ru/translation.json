@@ -1281,5 +1281,19 @@
   "kontrolEdenPersonel": "Проверяющий сотрудник",
   "kontrolTarihiVeSaati": "Дата и время контроля",
   "maddeTamamlandi": "Выполнено пунктов: {{cevaplanan}} / {{toplam}}",
-  "uygunsuzlukAciklamasi": "Описание несоответствия"
+  "uygunsuzlukAciklamasi": "Описание несоответствия",
+  "kontrolGecmisi": "История контроля",
+  "toplamKontrol": "Всего проверок",
+  "uygunKontrol": "Соответствующие проверки",
+  "uygunsuzlukTespitEdilen": "Выявлены несоответствия",
+  "uygunlukOrani": "Доля соответствия",
+  "uygunsuzluklariGoruntule": "Просмотреть несоответствия",
+  "kontrolKaydiniIptalEt": "Отменить запись контроля",
+  "duzeltmeKaydiEkle": "Добавить запись об исправлении",
+  "giderildiOlarakIsaretle": "Отметить как устранённое",
+  "gecersizOlarakIsaretle": "Отметить как недействительное",
+  "uygunsuzlukIslemiYapilamaz": "Для этой записи действия с несоответствиями недоступны; решение о проезде могло измениться.",
+  "acikUygunsuzlukYok": "Открытых несоответствий нет",
+  "uygunsuzlukAcik": "Открыто",
+  "cozumNotuGerekce": "Примечание о решении / Причина"
 }

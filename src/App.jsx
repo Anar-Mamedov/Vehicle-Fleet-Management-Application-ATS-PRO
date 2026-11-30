@@ -105,6 +105,7 @@ const KademeIsEmirleri = lazyWithRetry(() => import("./_root/pages/KademeYonetim
 const KademeIsTakipPaneli = lazyWithRetry(() => import("./_root/pages/KademeYonetimi/KademeIsTakipPaneli/KademeIsTakipPaneli.jsx"));
 const MalzemeTalepleriTakipPaneli = lazyWithRetry(() => import("./_root/pages/KademeYonetimi/MalzemeTalepleriTakipPaneli/MalzemeTalepleriTakipPaneli.jsx"));
 const KontrolIslemleri = lazyWithRetry(() => import("./_root/pages/KademeYonetimi/AracGirisCikisKontrolleri/KontrolIslemleri/KontrolIslemleri.jsx"));
+const KontrolGecmisi = lazyWithRetry(() => import("./_root/pages/KademeYonetimi/AracGirisCikisKontrolleri/KontrolGecmisi/KontrolGecmisi.jsx"));
 const FormSablonlari = lazyWithRetry(() => import("./_root/pages/KademeYonetimi/AracGirisCikisKontrolleri/FormSablonlari/FormSablonlari.jsx"));
 
 const Raporlar = lazyWithRetry(() => import("./_root/pages/raporlar/RaporYonetimi.jsx"));
@@ -422,6 +423,7 @@ const App = () => {
               <Route path="/kademe-is-takip-paneli" element={<KademeIsTakipPaneli />} />
               <Route path="/malzeme-talepleri-takip-paneli" element={<MalzemeTalepleriTakipPaneli />} />
               <Route path="/kontrol-islemleri" element={<KontrolIslemleri />} />
+              <Route path="/kontrol-gecmisi" element={<KontrolGecmisi />} />
               <Route path="/form-sablonlari" element={<FormSablonlari />} />
               <Route path="/surucu-tanimlari" element={<Suruculer />} />
               <Route path="/raporlar" element={<Raporlar />} />

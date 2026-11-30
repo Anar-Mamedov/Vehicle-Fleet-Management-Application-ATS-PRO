@@ -130,6 +130,7 @@ export const MENU_MODULE_BY_KEY = {
   // Backend araç giriş/çıkış kontrol modüllerini tanımlayana kadar üst menünün ("kademeYonetimi") yetkisiyle görünür.
   "arac-giris-cikis-kontrolleri": ["aracGirisCikisKontrolleri", "kademeYonetimi"],
   "kontrol-islemleri": ["kontrolIslemleri", "kademeYonetimi"],
+  "kontrol-gecmisi": ["kontrolGecmisi", "kademeYonetimi"],
   "form-sablonlari": ["formSablonlari", "kademeYonetimi"],
   role_definitions: ["rolTanimlari", "yonetim"],
   settings_modal_trigger: "ayarlar",
@@ -543,6 +544,11 @@ const Sidebar = ({ collapsed }) => {
                 key: "kontrol-islemleri",
                 icon: <AppstoreOutlined />,
                 label: <Link to={"/kontrol-islemleri"}>{t("kontrolIslemleri")}</Link>,
+              },
+              {
+                key: "kontrol-gecmisi",
+                icon: <HistoryOutlined />,
+                label: <Link to={"/kontrol-gecmisi"}>{t("kontrolGecmisi")}</Link>,
               },
               {
                 key: "form-sablonlari",
