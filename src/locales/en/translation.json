@@ -2027,7 +2027,6 @@
   "buNumaraKullaniliyor": "This number is already in use.",
   "numaraBenzersizligiKontrolEdilemedi": "Could not verify that the number is unique.",
   "mapSeyrMobilHatasi": "The vehicle tracking service returned an error.",
-  "atamaYapildiAciklama": "Assigned. Staff Name: ({{personel}})",
   "talepEdilen": "Requested",
   "kullanilabilirStok": "Available stock: {{miktar}}",
   "aracGirisCikisKontrolleri": "Vehicle Entry-Exit Inspections",

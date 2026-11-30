@@ -2260,7 +2260,6 @@
   "buNumaraKullaniliyor": "Bu numara kullanılıyor.",
   "numaraBenzersizligiKontrolEdilemedi": "Numaranın benzersizliği kontrol edilemedi.",
   "mapSeyrMobilHatasi": "Araç takip servisi hata döndürdü.",
-  "atamaYapildiAciklama": "Atama yapıldı. Personel Adı: ({{personel}})",
   "talepEdilen": "Talep Edilen",
   "kullanilabilirStok": "Kullanılabilir stok: {{miktar}}",
   "aracGirisCikisKontrolleri": "Araç Giriş-Çıkış Kontrolleri",

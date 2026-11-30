@@ -1183,7 +1183,6 @@
   "buNumaraKullaniliyor": "Этот номер уже используется.",
   "numaraBenzersizligiKontrolEdilemedi": "Не удалось проверить уникальность номера.",
   "mapSeyrMobilHatasi": "Сервис отслеживания транспорта вернул ошибку.",
-  "atamaYapildiAciklama": "Назначено. Имя сотрудника: ({{personel}})",
   "talepEdilen": "Запрошено",
   "kullanilabilirStok": "Доступный остаток: {{miktar}}",
   "aracGirisCikisKontrolleri": "Контроль въезда-выезда ТС",
