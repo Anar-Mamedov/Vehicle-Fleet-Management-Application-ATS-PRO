@@ -127,6 +127,9 @@ export const MENU_MODULE_BY_KEY = {
   // Backend takip paneli modüllerini tanımlayana kadar üst menünün ("kademeYonetimi") yetkisiyle görünür.
   "kademe-is-takip-paneli": ["kademeIsTakipPaneli", "kademeYonetimi"],
   "malzeme-talepleri-takip-paneli": ["malzemeTalepleriTakipPaneli", "kademeYonetimi"],
+  // Backend araç giriş/çıkış kontrol modüllerini tanımlayana kadar üst menünün ("kademeYonetimi") yetkisiyle görünür.
+  "arac-giris-cikis-kontrolleri": ["aracGirisCikisKontrolleri", "kademeYonetimi"],
+  "form-sablonlari": ["formSablonlari", "kademeYonetimi"],
   role_definitions: ["rolTanimlari", "yonetim"],
   settings_modal_trigger: "ayarlar",
 };
@@ -529,6 +532,18 @@ const Sidebar = ({ collapsed }) => {
             key: "malzeme-talepleri-takip-paneli",
             icon: <InboxOutlined />,
             label: <Link to={"/malzeme-talepleri-takip-paneli"}>{t("malzemeTalepleriTakipPaneli")}</Link>,
+          },
+          {
+            key: "arac-giris-cikis-kontrolleri",
+            icon: <SafetyOutlined />,
+            label: t("aracGirisCikisKontrolleri"),
+            children: [
+              {
+                key: "form-sablonlari",
+                icon: <BookOutlined />,
+                label: <Link to={"/form-sablonlari"}>{t("formSablonlari")}</Link>,
+              },
+            ],
           },
         ],
       },
