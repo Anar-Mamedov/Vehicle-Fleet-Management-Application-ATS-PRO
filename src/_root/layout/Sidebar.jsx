@@ -129,6 +129,7 @@ export const MENU_MODULE_BY_KEY = {
   "malzeme-talepleri-takip-paneli": ["malzemeTalepleriTakipPaneli", "kademeYonetimi"],
   // Backend araç giriş/çıkış kontrol modüllerini tanımlayana kadar üst menünün ("kademeYonetimi") yetkisiyle görünür.
   "arac-giris-cikis-kontrolleri": ["aracGirisCikisKontrolleri", "kademeYonetimi"],
+  "kontrol-islemleri": ["kontrolIslemleri", "kademeYonetimi"],
   "form-sablonlari": ["formSablonlari", "kademeYonetimi"],
   role_definitions: ["rolTanimlari", "yonetim"],
   settings_modal_trigger: "ayarlar",
@@ -538,6 +539,11 @@ const Sidebar = ({ collapsed }) => {
             icon: <SafetyOutlined />,
             label: t("aracGirisCikisKontrolleri"),
             children: [
+              {
+                key: "kontrol-islemleri",
+                icon: <AppstoreOutlined />,
+                label: <Link to={"/kontrol-islemleri"}>{t("kontrolIslemleri")}</Link>,
+              },
               {
                 key: "form-sablonlari",
                 icon: <BookOutlined />,

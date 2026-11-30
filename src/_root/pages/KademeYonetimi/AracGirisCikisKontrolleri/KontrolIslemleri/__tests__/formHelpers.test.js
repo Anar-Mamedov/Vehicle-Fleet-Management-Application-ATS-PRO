@@ -1,0 +1,137 @@
+import dayjs from "dayjs";
+import { describe, expect, it } from "vitest";
+import { CEVAP_TIPI } from "../../FormSablonlari/constants";
+import { KAYIT_DURUM, SONUC_CEVAPLARI, SONUC_DURUM, buildKontrolFiltreleri } from "../../kontrolKaydi";
+import { buildKontrolBody, buildUygunsuzlukGuncellemeBody, getKayitKontrolValues, getKontrolEksikleri, getYeniKontrolValues } from "../formHelpers";
+
+const UYGUN_DEGIL_CEVABI = SONUC_CEVAPLARI[SONUC_DURUM.UYGUN_DEGIL];
+
+const sablon = {
+  siraNo: 10,
+  sablonAdi: "Araç Giriş Kontrolü",
+  kontrolYonu: "Giriş",
+  lokasyonId: 3,
+  lokasyon: "Merkez Giriş",
+  checkListItems: [
+    { siraNo: 101, formId: 10, maddeAdi: "Lastik", cevapTipi: CEVAP_TIPI.UYGUN_UYGUN_DEGIL, zorunlu: true },
+    { siraNo: 102, formId: 10, maddeAdi: "Yakıt seviyesi", cevapTipi: CEVAP_TIPI.SAYI, zorunlu: false },
+    { siraNo: 103, formId: 10, maddeAdi: "Muayene tarihi", cevapTipi: CEVAP_TIPI.TARIH, zorunlu: false },
+  ],
+};
+
+const kayit = {
+  siraNo: 42,
+  aracId: 12,
+  plaka: "34 ABC 123",
+  surucuId: 8,
+  surucuIsim: "Ahmet Yılmaz",
+  dorseId: 15,
+  dorsePlaka: "34 DEF 456",
+  km: 125000,
+  lokasyonId: 3,
+  lokasyonIsim: "Merkez Giriş",
+  formId: 10,
+  personelId: 5,
+  personelIsim: "Mehmet Kaya",
+  tarih: "2026-11-30T10:00:00",
+  durum: KAYIT_DURUM.TASLAK,
+  gecisKarari: false,
+  aciklama: "",
+  checkResults: [{ siraNo: 501, islemId: 42, formId: 10, kontrolMaddeId: 101, durum: SONUC_DURUM.UYGUN, aciklama: "", cevap: "Uygun" }],
+};
+
+describe("buildKontrolBody", () => {
+  it("yeni kayıtta üst siraNo, sonuçlarda siraNo ve islemId 0 gider; tüm cevaplanmış sonuçlar gönderilir", () => {
+    const values = getYeniKontrolValues(sablon);
+    values.plakaID = 12;
+    values.sonuclar[0].durum = SONUC_DURUM.UYGUN;
+    values.sonuclar[1] = { ...values.sonuclar[1], durum: SONUC_DURUM.UYGUN, cevap: 45.5 };
+
+    const body = buildKontrolBody({ values, sablon, kayit: null, durum: KAYIT_DURUM.TASLAK });
+
+    expect(body).toMatchObject({ siraNo: 0, aracId: 12, formId: 10, lokasyonId: 3, durum: KAYIT_DURUM.TASLAK, gecisKarari: false });
+    expect(body.checkResults).toEqual([
+      { siraNo: 0, islemId: 0, formId: 10, kontrolMaddeId: 101, durum: 1, aciklama: "", cevap: "Uygun" },
+      { siraNo: 0, islemId: 0, formId: 10, kontrolMaddeId: 102, durum: 1, aciklama: "", cevap: "45.5" },
+    ]);
+  });
+
+  it("tarihi dayjs ile YYYY-MM-DDTHH:mm:ss biçiminde gönderir", () => {
+    const values = { ...getYeniKontrolValues(sablon), tarih: dayjs("2026-11-30 10:05:09") };
+
+    expect(buildKontrolBody({ values, sablon, kayit: null, durum: KAYIT_DURUM.UYGUN }).tarih).toBe("2026-11-30T10:05:09");
+  });
+
+  it("güncellemede yalnızca değişen veya yeni sonuçları, mevcut sonuç için siraNo'yu ve kaydın mevcut geçiş kararını gönderir", () => {
+    const values = getKayitKontrolValues(kayit, sablon);
+    values.sonuclar[2] = { ...values.sonuclar[2], durum: SONUC_DURUM.UYGUN_DEGIL, cevap: dayjs("2026-12-01"), aciklama: "Süresi geçmiş" };
+
+    const body = buildKontrolBody({ values, sablon, kayit, durum: KAYIT_DURUM.UYGUN });
+
+    expect(body).toMatchObject({ siraNo: 42, aracId: 12, surucuId: 8, dorseId: 15, km: 125000, personelId: 5, durum: KAYIT_DURUM.UYGUN, gecisKarari: false });
+    expect(body.checkResults).toEqual([{ siraNo: 0, islemId: 42, formId: 10, kontrolMaddeId: 103, durum: 2, aciklama: "Süresi geçmiş", cevap: "2026-12-01" }]);
+  });
+
+  it("mevcut sonuç değişince siraNo ile gönderilir", () => {
+    const values = getKayitKontrolValues(kayit, sablon);
+    values.sonuclar[0] = { ...values.sonuclar[0], durum: SONUC_DURUM.UYGUN_DEGIL, aciklama: "Hasarlı" };
+
+    const body = buildKontrolBody({ values, sablon, kayit, durum: KAYIT_DURUM.TASLAK });
+
+    expect(body.checkResults).toEqual([{ siraNo: 501, islemId: 42, formId: 10, kontrolMaddeId: 101, durum: 2, aciklama: "Hasarlı", cevap: UYGUN_DEGIL_CEVABI }]);
+  });
+});
+
+describe("getKontrolEksikleri", () => {
+  it("zorunlu üst alanları, cevaplanmamış zorunlu maddeleri ve açıklamasız Uygun Değil sonuçlarını sayar", () => {
+    const values = getYeniKontrolValues(sablon);
+    expect(getKontrolEksikleri(values, sablon)).toBe(4);
+
+    Object.assign(values, { plakaID: 12, surucuID: 8, km: 1000 });
+    values.sonuclar[0].durum = SONUC_DURUM.UYGUN_DEGIL;
+    expect(getKontrolEksikleri(values, sablon)).toBe(1);
+
+    values.sonuclar[0].aciklama = "Hasarlı";
+    expect(getKontrolEksikleri(values, sablon)).toBe(0);
+  });
+});
+
+describe("buildUygunsuzlukGuncellemeBody", () => {
+  const uygunsuzKayit = { ...kayit, durum: KAYIT_DURUM.UYGUNSUZLUK_VAR, checkResults: [{ siraNo: 501, kontrolMaddeId: 101, durum: 2, aciklama: "Sol ön lastikte hasar var.", cevap: UYGUN_DEGIL_CEVABI }] };
+
+  it("üst alanları detaydan, yalnızca değişen sonucu gönderir; giderildi sonucu Uygun yapar", () => {
+    const body = buildUygunsuzlukGuncellemeBody({ kayit: uygunsuzKayit, sonuc: uygunsuzKayit.checkResults[0], durum: SONUC_DURUM.UYGUN, aciklama: " Düzeltildi " });
+
+    expect(body).toMatchObject({ siraNo: 42, formId: 10, tarih: "2026-11-30T10:00:00", durum: KAYIT_DURUM.UYGUN, gecisKarari: false });
+    expect(body.checkResults).toEqual([{ siraNo: 501, islemId: 42, formId: 10, kontrolMaddeId: 101, durum: 1, aciklama: "Düzeltildi", cevap: "Uygun" }]);
+  });
+
+  it("düzeltme kaydında sonuç Uygun değil kalır, geçersizde Uygulanmaz olur", () => {
+    const sonuc = uygunsuzKayit.checkResults[0];
+
+    expect(buildUygunsuzlukGuncellemeBody({ kayit: uygunsuzKayit, sonuc, durum: SONUC_DURUM.UYGUN_DEGIL, aciklama: "Parça sipariş edildi" }).checkResults[0]).toMatchObject({ durum: 2, cevap: UYGUN_DEGIL_CEVABI });
+    expect(buildUygunsuzlukGuncellemeBody({ kayit: uygunsuzKayit, sonuc, durum: SONUC_DURUM.UYGULANMAZ, aciklama: "Yanlış tespit" }).checkResults[0]).toMatchObject({ durum: 3, cevap: "Uygulanmaz" });
+  });
+});
+
+describe("buildKontrolFiltreleri", () => {
+  it("dokümandaki filtre gövdesini üretir; seçimsiz durum ve geçiş kararı 0 gider", () => {
+    const filtre = buildKontrolFiltreleri({ sureFiltre: null, tarihAraligi: [dayjs("2026-11-01"), dayjs("2026-11-30")], lokasyonIds: [3], durumFiltre: null, gecisKarariFiltre: null });
+
+    expect(filtre).toEqual({
+      aracIds: [],
+      surucuIds: [],
+      lokasyonIds: [3],
+      personelIds: [],
+      formIds: [],
+      baslangicTarih: "2026-11-01T00:00:00",
+      bitisTarih: "2026-11-30T23:59:59",
+      durum: 0,
+      gecisKarari: 0,
+    });
+  });
+
+  it("izin verilmedi filtresi 2 olarak gider", () => {
+    expect(buildKontrolFiltreleri({ sureFiltre: "tumu", tarihAraligi: null, lokasyonIds: [], durumFiltre: 2, gecisKarariFiltre: 2 })).toMatchObject({ durum: 2, gecisKarari: 2, baslangicTarih: null, bitisTarih: null });
+  });
+});
