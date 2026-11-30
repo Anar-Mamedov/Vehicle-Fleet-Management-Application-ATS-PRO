@@ -9,7 +9,8 @@ import { hintStyle, labelStyle } from "../../../KademeTanimlari/components/uiSty
 import { formatDateByLocale } from "../../../../../components/FormattedDate";
 import { GetFormTemplateItemByIdService } from "../../../../../../api/services/aracKontrol/formTemplateServices";
 import { GetRecordItemByIdService, UpdateRecordItemService } from "../../../../../../api/services/aracKontrol/checkRecordServices";
-import { getHataMesaji, isBasariliYanit } from "../../apiYardimcilari";
+import { showApiBasariMesaji, showApiHataMesaji } from "../../../../../../utils/apiMesajlari";
+import { isBasariliYanit } from "../../apiYardimcilari";
 import { SONUC_DURUM, isUygunsuzlukDuzeltilebilir } from "../../kontrolKaydi";
 import { buildUygunsuzlukGuncellemeBody } from "../../KontrolIslemleri/formHelpers";
 
@@ -62,7 +63,7 @@ const UygunsuzluklarModal = ({ open, kayitId, onClose, onDegisti }) => {
       setKayit(guncelKayit);
       setSablon(kayitSablonu);
     } catch (error) {
-      message.error(getHataMesaji(error));
+      showApiHataMesaji(error);
     } finally {
       setLoading(false);
     }
@@ -110,16 +111,16 @@ const UygunsuzluklarModal = ({ open, kayitId, onClose, onDegisti }) => {
 
       const response = await UpdateRecordItemService(buildUygunsuzlukGuncellemeBody({ kayit: guncelKayit, sonuc, durum: AKSIYON_TANIMLARI[aksiyon.tur].durum, aciklama }));
       if (!isBasariliYanit(response)) {
-        message.error(getHataMesaji(response));
+        showApiHataMesaji(response);
         return;
       }
 
-      message.success(t("islemBasarili"));
+      showApiBasariMesaji(response);
       setAksiyon(null);
       await yukle();
       onDegisti();
     } catch (error) {
-      message.error(getHataMesaji(error));
+      showApiHataMesaji(error);
     } finally {
       setKaydediliyor(false);
     }
