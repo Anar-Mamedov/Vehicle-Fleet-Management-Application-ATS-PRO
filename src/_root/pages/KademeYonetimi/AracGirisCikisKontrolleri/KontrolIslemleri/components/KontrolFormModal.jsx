@@ -6,7 +6,6 @@ import { CheckSquareOutlined, SaveOutlined } from "@ant-design/icons";
 import { t } from "i18next";
 import PlakaSelectbox from "../../../../../components/PlakaSelectbox";
 import SurucuSelectbox from "../../../../../components/SurucuSelectbox";
-import PersonelSelectBox from "../../../../../components/PersonelSelectBox";
 import NumberInput from "../../../../../components/form/inputs/NumberInput";
 import ModalInput from "../../../../../components/form/inputs/ModalInput";
 import ReadonlyInput from "../../../../../components/form/inputs/ReadonlyInput";
@@ -211,9 +210,12 @@ const KontrolFormModal = ({ open, sablonId, kayitId, onClose, onSaved }) => {
                 <FormField span={4} label={t("kontrolTuru")}>
                   <ReadonlyInput name="kontrolTuru" checked />
                 </FormField>
-                <FormField span={4} label={t("kontrolEdenPersonel")}>
-                  <PersonelSelectBox name1="personel" onChange={(_, personelIsim) => setValue("personel", personelIsim || null)} />
-                </FormField>
+                {/* Kontrol eden, kaydı ekleyen kullanıcıdır (backend token'dan alır); isim kayıt oluştuktan sonra gelir */}
+                {values.islemYapanIsim && (
+                  <FormField span={4} label={t("kontrolEden")}>
+                    <ReadonlyInput name="islemYapanIsim" checked />
+                  </FormField>
+                )}
                 <FormField span={4} label={t("kontrolTarihiVeSaati")}>
                   <ReadonlyInput name="tarihMetni" checked />
                 </FormField>

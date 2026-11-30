@@ -31,8 +31,7 @@ const kayit = {
   lokasyonId: 3,
   lokasyonIsim: "Merkez Giriş",
   formId: 10,
-  personelId: 5,
-  personelIsim: "Mehmet Kaya",
+  islemYapanIsim: "Mehmet Kaya",
   tarih: "2026-11-30T10:00:00",
   durum: KAYIT_DURUM.TASLAK,
   gecisKarari: false,
@@ -68,8 +67,16 @@ describe("buildKontrolBody", () => {
 
     const body = buildKontrolBody({ values, sablon, kayit, durum: KAYIT_DURUM.UYGUN });
 
-    expect(body).toMatchObject({ siraNo: 42, aracId: 12, surucuId: 8, dorseId: 15, km: 125000, personelId: 5, durum: KAYIT_DURUM.UYGUN, gecisKarari: false });
+    expect(body).toMatchObject({ siraNo: 42, aracId: 12, surucuId: 8, dorseId: 15, km: 125000, durum: KAYIT_DURUM.UYGUN, gecisKarari: false });
     expect(body.checkResults).toEqual([{ siraNo: 0, islemId: 42, formId: 10, kontrolMaddeId: 103, durum: 2, aciklama: "Süresi geçmiş", cevap: "2026-12-01" }]);
+  });
+
+  it("kontrol eden kullanıcı gönderilmez (backend token'dan alır); taslakta isim salt okunur gösterim için forma gelir", () => {
+    const values = getKayitKontrolValues(kayit, sablon);
+
+    expect(values.islemYapanIsim).toBe("Mehmet Kaya");
+    expect(buildKontrolBody({ values, sablon, kayit, durum: KAYIT_DURUM.TASLAK })).not.toHaveProperty("personelId");
+    expect(buildKontrolBody({ values: getYeniKontrolValues(sablon), sablon, kayit: null, durum: KAYIT_DURUM.TASLAK })).not.toHaveProperty("personelId");
   });
 
   it("mevcut sonuç değişince siraNo ile gönderilir", () => {

@@ -58,8 +58,7 @@ export const getYeniKontrolValues = (sablon) => {
     km: null,
     lokasyon: toNullable(sablon?.lokasyon),
     lokasyonId: toNullableId(sablon?.lokasyonId),
-    personel: null,
-    personelID: null,
+    islemYapanIsim: null,
     kontrolTuru: getSablonDegerEtiketi(sablon?.kontrolYonu) || null,
     tarih,
     tarihMetni: getTarihMetni(tarih),
@@ -98,8 +97,7 @@ export const getKayitKontrolValues = (kayit, sablon) => {
     km: toNullableId(kayit?.km),
     lokasyon: toNullable(kayit?.lokasyonIsim),
     lokasyonId: toNullableId(kayit?.lokasyonId),
-    personel: toNullable(kayit?.personelIsim),
-    personelID: toNullableId(kayit?.personelId),
+    islemYapanIsim: toNullable(kayit?.islemYapanIsim),
     kontrolTuru: getSablonDegerEtiketi(sablon?.kontrolYonu) || null,
     tarih,
     tarihMetni: getTarihMetni(tarih),
@@ -154,7 +152,8 @@ const isSonucDegisti = (body, kayitli) =>
 // Yeni kayıtta cevaplanmış sonuçların tamamı, güncellemede yalnızca değişen veya yeni sonuçlar gider; mevcut sonucun siraNo'su
 // detaydaki sonuçla (kontrolMaddeId) eşleştirilir, gönderilmeyen sonuçlar backend'de korunur.
 // gecisKarari kaydın mevcut değeridir (yeni kayıtta false). durum: taslak için 4, tamamlamak için 1
-// (nihai uygun/uygunsuz durumunu backend hesaplar).
+// (nihai uygun/uygunsuz durumunu backend hesaplar). Kontrol eden kullanıcı gönderilmez: backend token'dan alır ve
+// güncellemede değiştirmez.
 export const buildKontrolBody = ({ values, sablon, kayit, durum }) => {
   const islemId = Number(kayit?.siraNo) || 0;
   const formId = sablon.siraNo;
@@ -176,7 +175,6 @@ export const buildKontrolBody = ({ values, sablon, kayit, durum }) => {
     km: Number(values.km) || 0,
     lokasyonId: values.lokasyonId || 0,
     formId,
-    personelId: values.personelID || 0,
     tarih: formatIsoDateTimeForApi(values.tarih),
     durum,
     gecisKarari: kayit ? Boolean(kayit.gecisKarari) : false,
@@ -198,7 +196,6 @@ export const buildUygunsuzlukGuncellemeBody = ({ kayit, sonuc, durum, aciklama }
     km: Number(kayit.km) || 0,
     lokasyonId: kayit.lokasyonId || 0,
     formId: kayit.formId,
-    personelId: kayit.personelId || 0,
     tarih: formatIsoDateTimeForApi(kayit.tarih),
     durum: KAYIT_DURUM.UYGUN,
     gecisKarari: Boolean(kayit.gecisKarari),

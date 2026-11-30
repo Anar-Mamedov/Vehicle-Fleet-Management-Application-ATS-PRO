@@ -1275,7 +1275,6 @@
   "dorseBagliVarlik": "Прицеп / Связанный объект",
   "lokasyonKontrolNoktasi": "Локация / Пункт контроля",
   "kontrolTuru": "Тип контроля",
-  "kontrolEdenPersonel": "Проверяющий сотрудник",
   "kontrolTarihiVeSaati": "Дата и время контроля",
   "maddeTamamlandi": "Выполнено пунктов: {{cevaplanan}} / {{toplam}}",
   "uygunsuzlukAciklamasi": "Описание несоответствия",

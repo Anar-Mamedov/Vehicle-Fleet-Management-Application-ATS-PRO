@@ -28,7 +28,7 @@ const KontrolKarti = ({ kayit, kontrolYonu, islemler, onPlakaTikla }) => (
       <KartAlani label={t("yon")}>{getSablonDegerEtiketi(kontrolYonu)}</KartAlani>
       <KartAlani label={t("sablon")}>{kayit.formAdi}</KartAlani>
       <KartAlani label={t("baslangic")}>{kayit.tarih ? `${formatDateByLocale(kayit.tarih)} ${formatDateByLocale(kayit.tarih, "HH:mm", "")}` : null}</KartAlani>
-      <KartAlani label={t("kontrolEden")}>{kayit.personelIsim}</KartAlani>
+      <KartAlani label={t("kontrolEden")}>{kayit.islemYapanIsim}</KartAlani>
       <KartAlani label={t("surucu")}>{kayit.surucuIsim}</KartAlani>
     </div>
   </TakipKarti>
