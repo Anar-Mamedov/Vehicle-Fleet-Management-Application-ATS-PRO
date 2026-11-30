@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
-import { Button, Empty, Modal, Progress, Spin, message } from "antd";
+import { Button, Empty, Modal, Progress, Spin } from "antd";
 import { CheckSquareOutlined, SaveOutlined } from "@ant-design/icons";
 import { t } from "i18next";
 import PlakaSelectbox from "../../../../../components/PlakaSelectbox";
@@ -17,7 +17,8 @@ import { cardStyle, hintStyle, sectionTitleStyle } from "../../../KademeTanimlar
 import { formatNumberWithLocale } from "../../../../../../hooks/FormattedNumber";
 import { GetFormTemplateItemByIdService } from "../../../../../../api/services/aracKontrol/formTemplateServices";
 import { AddRecordItemService, GetRecordItemByIdService, UpdateRecordItemService } from "../../../../../../api/services/aracKontrol/checkRecordServices";
-import { getHataMesaji, isBasariliYanit } from "../../apiYardimcilari";
+import { showApiBasariMesaji, showApiHataMesaji } from "../../../../../../utils/apiMesajlari";
+import { isBasariliYanit } from "../../apiYardimcilari";
 import { KAYIT_DURUM } from "../../kontrolKaydi";
 import { buildKontrolBody, getCevaplananMaddeSayisi, getKayitKontrolValues, getKontrolEksikleri, getSablonMaddeleri, getYeniKontrolValues } from "../formHelpers";
 import KontrolMaddesiSatiri from "./KontrolMaddesiSatiri";
@@ -63,7 +64,7 @@ const KontrolFormModal = ({ open, sablonId, kayitId, onClose, onSaved }) => {
           reset(getYeniKontrolValues(yeniSablon));
         }
       } catch (error) {
-        if (!ignore) message.error(getHataMesaji(error));
+        if (!ignore) showApiHataMesaji(error);
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -91,16 +92,16 @@ const KontrolFormModal = ({ open, sablonId, kayitId, onClose, onSaved }) => {
       const response = kayit ? await UpdateRecordItemService(body) : await AddRecordItemService(body);
 
       if (!isBasariliYanit(response)) {
-        message.error(getHataMesaji(response));
+        showApiHataMesaji(response);
         return;
       }
 
-      message.success(durum === KAYIT_DURUM.TASLAK ? t("taslakKaydedildi") : t("kontrolTamamlandi"));
+      showApiBasariMesaji(response);
       closeModal();
       // Tamamlanan kontrol taslak listesinden çıkar
       onSaved({ yeniKayit: !kayit, kayitCikti: durum !== KAYIT_DURUM.TASLAK });
     } catch (error) {
-      message.error(getHataMesaji(error));
+      showApiHataMesaji(error);
     } finally {
       setKaydediliyor(null);
     }

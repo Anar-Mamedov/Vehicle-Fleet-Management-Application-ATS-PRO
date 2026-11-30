@@ -2111,8 +2111,6 @@
   "yeniKontrol": "New Inspection",
   "kontroleDevamEt": "Continue Inspection",
   "taslakKaydet": "Save Draft",
-  "taslakKaydedildi": "Draft saved.",
-  "kontrolTamamlandi": "Inspection completed.",
   "kontroluTamamla": "Complete Inspection",
   "zorunluAlanBekliyor": "{{sayi}} required fields pending",
   "dorseBagliVarlik": "Trailer / Linked Asset",

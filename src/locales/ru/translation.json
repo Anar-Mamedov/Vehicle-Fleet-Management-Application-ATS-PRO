@@ -1270,8 +1270,6 @@
   "yeniKontrol": "Новый контроль",
   "kontroleDevamEt": "Продолжить контроль",
   "taslakKaydet": "Сохранить черновик",
-  "taslakKaydedildi": "Черновик сохранён.",
-  "kontrolTamamlandi": "Контроль завершён.",
   "kontroluTamamla": "Завершить контроль",
   "zorunluAlanBekliyor": "Ожидают заполнения обязательных полей: {{sayi}}",
   "dorseBagliVarlik": "Прицеп / Связанный объект",
