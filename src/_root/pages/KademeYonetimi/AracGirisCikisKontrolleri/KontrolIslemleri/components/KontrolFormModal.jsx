@@ -19,7 +19,7 @@ import { GetFormTemplateItemByIdService } from "../../../../../../api/services/a
 import { AddRecordItemService, GetRecordItemByIdService, UpdateRecordItemService } from "../../../../../../api/services/aracKontrol/checkRecordServices";
 import { showApiHataMesaji, showApiSonucMesaji } from "../../../../../../utils/apiMesajlari";
 import { KAYIT_DURUM } from "../../kontrolKaydi";
-import { buildKontrolBody, getCevaplananMaddeSayisi, getKayitKontrolValues, getKontrolEksikleri, getSablonMaddeleri, getYeniKontrolValues } from "../formHelpers";
+import { buildKontrolBody, getAracSecimDegerleri, getCevaplananMaddeSayisi, getKayitKontrolValues, getKontrolEksikleri, getSablonMaddeleri, getYeniKontrolValues } from "../formHelpers";
 import KontrolMaddesiSatiri from "./KontrolMaddesiSatiri";
 
 const BOS_DEGERLER = { sonuclar: [] };
@@ -169,11 +169,12 @@ const KontrolFormModal = ({ open, sablonId, kayitId, onClose, onSaved }) => {
                     name1="plaka"
                     isRequired
                     onChange={(_, option) => {
-                      // Plakanın sürücüsü varsa sürücü alanı otomatik dolar
-                      if (option?.data?.surucuId) {
-                        setValue("surucu", option.data.surucu || null);
-                        setValue("surucuID", option.data.surucuId);
-                      }
+                      const { surucu, surucuID, km, lokasyon, lokasyonId } = getAracSecimDegerleri(option?.data, sablon);
+                      setValue("surucu", surucu);
+                      setValue("surucuID", surucuID);
+                      setValue("km", km);
+                      setValue("lokasyon", lokasyon);
+                      setValue("lokasyonId", lokasyonId);
                     }}
                   />
                 </FormField>

@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
 import { CEVAP_TIPI } from "../../FormSablonlari/constants";
 import { KAYIT_DURUM, SONUC_CEVAPLARI, SONUC_DURUM, buildKontrolFiltreleri } from "../../kontrolKaydi";
-import { buildKontrolBody, buildUygunsuzlukGuncellemeBody, getKayitKontrolValues, getKontrolEksikleri, getYeniKontrolValues } from "../formHelpers";
+import { buildKontrolBody, buildUygunsuzlukGuncellemeBody, getAracSecimDegerleri, getKayitKontrolValues, getKontrolEksikleri, getYeniKontrolValues } from "../formHelpers";
 
 const UYGUN_DEGIL_CEVABI = SONUC_CEVAPLARI[SONUC_DURUM.UYGUN_DEGIL];
 
@@ -79,6 +79,26 @@ describe("buildKontrolBody", () => {
     const body = buildKontrolBody({ values, sablon, kayit, durum: KAYIT_DURUM.TASLAK });
 
     expect(body.checkResults).toEqual([{ siraNo: 501, islemId: 42, formId: 10, kontrolMaddeId: 101, durum: 2, aciklama: "Hasarlı", cevap: UYGUN_DEGIL_CEVABI }]);
+  });
+});
+
+describe("getAracSecimDegerleri", () => {
+  const sablonLokasyonu = { lokasyon: sablon.lokasyon, lokasyonId: sablon.lokasyonId };
+
+  it("seçilen aracın sürücüsünü, güncel KM'sini ve lokasyonunu verir", () => {
+    const arac = { aracId: 12, plaka: "34 ABC 123", surucuId: 8, surucu: "Ahmet Yılmaz", guncelKm: 125400, lokasyonId: 7, lokasyon: "Ankara Şube" };
+
+    expect(getAracSecimDegerleri(arac, sablon)).toEqual({ surucu: arac.surucu, surucuID: 8, km: 125400, lokasyon: "Ankara Şube", lokasyonId: 7 });
+  });
+
+  it("sürücüsü ve KM'si olmayan araçta bu alanlar boşalır, lokasyonu olmayan araçta şablonun kontrol noktası kalır", () => {
+    const arac = { aracId: 13, plaka: "34 XYZ 789", surucuId: 0, surucu: "", guncelKm: 0, lokasyonId: 0, lokasyon: "" };
+
+    expect(getAracSecimDegerleri(arac, sablon)).toEqual({ surucu: null, surucuID: null, km: null, ...sablonLokasyonu });
+  });
+
+  it("plaka temizlenince sürücü ve KM boşalır, lokasyon şablona döner", () => {
+    expect(getAracSecimDegerleri(undefined, sablon)).toEqual({ surucu: null, surucuID: null, km: null, ...sablonLokasyonu });
   });
 });
 

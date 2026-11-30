@@ -68,6 +68,21 @@ export const getYeniKontrolValues = (sablon) => {
   };
 };
 
+// Plaka seçimi (GetVehiclePlates satırı): aracın sürücüsü, güncel KM'si ve lokasyonu forma gelir. Önceki aracın değeri
+// kalmasın diye sürücüsü/KM'si olmayan araçta alan boşalır, lokasyonu olmayan araçta şablonun kontrol noktasına dönülür.
+export const getAracSecimDegerleri = (arac, sablon) => {
+  const aracSurucuId = toNullableId(arac?.surucuId);
+  const aracLokasyonId = toNullableId(arac?.lokasyonId);
+
+  return {
+    surucu: aracSurucuId ? toNullable(arac.surucu) : null,
+    surucuID: aracSurucuId,
+    km: toNullableId(arac?.guncelKm),
+    lokasyon: aracLokasyonId ? toNullable(arac.lokasyon) : toNullable(sablon?.lokasyon),
+    lokasyonId: aracLokasyonId || toNullableId(sablon?.lokasyonId),
+  };
+};
+
 // Taslağa devam: GetRecordItemById yanıtı (kayıt + checkResults) → form değerleri
 export const getKayitKontrolValues = (kayit, sablon) => {
   const tarih = toDayjsOrNull(kayit?.tarih) || dayjs();
