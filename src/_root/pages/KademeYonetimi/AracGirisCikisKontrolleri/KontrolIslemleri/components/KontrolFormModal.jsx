@@ -17,8 +17,7 @@ import { cardStyle, hintStyle, sectionTitleStyle } from "../../../KademeTanimlar
 import { formatNumberWithLocale } from "../../../../../../hooks/FormattedNumber";
 import { GetFormTemplateItemByIdService } from "../../../../../../api/services/aracKontrol/formTemplateServices";
 import { AddRecordItemService, GetRecordItemByIdService, UpdateRecordItemService } from "../../../../../../api/services/aracKontrol/checkRecordServices";
-import { showApiBasariMesaji, showApiHataMesaji } from "../../../../../../utils/apiMesajlari";
-import { isBasariliYanit } from "../../apiYardimcilari";
+import { showApiHataMesaji, showApiSonucMesaji } from "../../../../../../utils/apiMesajlari";
 import { KAYIT_DURUM } from "../../kontrolKaydi";
 import { buildKontrolBody, getCevaplananMaddeSayisi, getKayitKontrolValues, getKontrolEksikleri, getSablonMaddeleri, getYeniKontrolValues } from "../formHelpers";
 import KontrolMaddesiSatiri from "./KontrolMaddesiSatiri";
@@ -91,12 +90,7 @@ const KontrolFormModal = ({ open, sablonId, kayitId, onClose, onSaved }) => {
       const body = buildKontrolBody({ values: formValues, sablon, kayit, durum });
       const response = kayit ? await UpdateRecordItemService(body) : await AddRecordItemService(body);
 
-      if (!isBasariliYanit(response)) {
-        showApiHataMesaji(response);
-        return;
-      }
-
-      showApiBasariMesaji(response);
+      if (!showApiSonucMesaji(response)) return;
       closeModal();
       // Tamamlanan kontrol taslak listesinden çıkar
       onSaved({ yeniKayit: !kayit, kayitCikti: durum !== KAYIT_DURUM.TASLAK });
