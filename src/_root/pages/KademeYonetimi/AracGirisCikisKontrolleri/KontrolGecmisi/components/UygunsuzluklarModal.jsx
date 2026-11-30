@@ -152,7 +152,7 @@ const UygunsuzluklarModal = ({ open, kayitId, onClose, onDegisti }) => {
           ) : (
             acikUygunsuzluklar.map((sonuc) => {
               const madde = maddeler.find((item) => item.siraNo === sonuc.kontrolMaddeId);
-              const etiketler = [kayit?.personelIsim, kontrolTarihi, madde?.kritik ? t("kritik") : null, madde?.gecisiEngeller ? t("gecisiEngeller") : null].filter(Boolean);
+              const etiketler = [kayit?.islemYapanIsim, kontrolTarihi, madde?.kritik ? t("kritik") : null, madde?.gecisiEngeller ? t("gecisiEngeller") : null].filter(Boolean);
 
               return (
                 <div key={sonuc.siraNo} style={kartStyle}>
