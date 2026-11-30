@@ -102,6 +102,22 @@ export default function KontrolListesiTablo({ isActive, onCountsRefresh }) {
       ellipsis: true,
     },
     {
+      title: t("saat"),
+      dataIndex: "sureSaat",
+      key: "sureSaat",
+      width: 70,
+      ellipsis: true,
+      render: (value) => formatNumberWithLocale(value ?? 0),
+    },
+    {
+      title: t("dakika"),
+      dataIndex: "sureDakika",
+      key: "sureDakika",
+      width: 70,
+      ellipsis: true,
+      render: (value) => formatNumberWithLocale(value ?? 0),
+    },
+    {
       title: "İşçilik Ücreti",
       dataIndex: "iscilikUcreti",
       key: "iscilikUcreti",
