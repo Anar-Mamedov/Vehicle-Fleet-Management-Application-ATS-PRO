@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { Button, Drawer, Empty, Spin, Tag, message } from "antd";
+import { Button, Drawer, Empty, Spin, Tag } from "antd";
 import { SafetyOutlined } from "@ant-design/icons";
 import { t } from "i18next";
 import { formatNumberWithLocale } from "../../../../../hooks/FormattedNumber";
 import { cardStyle, hintStyle, sectionTitleStyle } from "../../KademeTanimlari/components/uiStyles";
 import { GetFormTemplateItemByIdService } from "../../../../../api/services/aracKontrol/formTemplateServices";
 import { GetRecordItemByIdService } from "../../../../../api/services/aracKontrol/checkRecordServices";
-import { getHataMesaji } from "../apiYardimcilari";
+import { showApiHataMesaji } from "../../../../../utils/apiMesajlari";
 import { getSablonDegerEtiketi, getSiraliMaddeler } from "../FormSablonlari/constants";
 import { SONUC_DURUM, getCevapAlani, getGecisKarariTanimi, getKayitDurumTanimi, getSonucDurumTanimi, isUygunsuzlukDuzeltilebilir } from "../kontrolKaydi";
 import RenkliEtiket from "./RenkliEtiket";
@@ -59,7 +59,7 @@ const KontrolDetayDrawer = ({ open, kayitId, yenilemeAnahtari, onClose, onUyguns
         setKayit(kayitYaniti.data);
         setSablon(sablonYaniti?.data?.siraNo ? sablonYaniti.data : null);
       } catch (error) {
-        if (!ignore) message.error(getHataMesaji(error));
+        if (!ignore) showApiHataMesaji(error);
       } finally {
         if (!ignore) setLoading(false);
       }

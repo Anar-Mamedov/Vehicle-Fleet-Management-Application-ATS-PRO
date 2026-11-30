@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { message } from "antd";
 import { getStoredPageSize } from "../../../../components/table/PageSizeSelect";
-import { getHataMesaji } from "../apiYardimcilari";
+import { showApiHataMesaji } from "../../../../../utils/apiMesajlari";
 import { buildKontrolFiltreleri } from "../kontrolKaydi";
 
 // Kontrol işlemleri (taslaklar) ve kontrol geçmişi listelerinin ortak durumu: arama, filtre, setPointId/diff sayfalaması,
@@ -60,7 +59,7 @@ const useKontrolListesi = ({ listService, defaultFilterValues, pageSizeStorageKe
         if (requestId !== requestIdRef.current) return;
 
         if (!Array.isArray(response?.data?.list)) {
-          message.error(getHataMesaji(response));
+          showApiHataMesaji(response);
           return;
         }
 
@@ -79,7 +78,7 @@ const useKontrolListesi = ({ listService, defaultFilterValues, pageSizeStorageKe
         setCurrentPage(targetPage);
       } catch (error) {
         if (requestId !== requestIdRef.current) return;
-        message.error(getHataMesaji(error));
+        showApiHataMesaji(error);
       } finally {
         if (requestId === requestIdRef.current) setLoading(false);
       }

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { message } from "antd";
 import { GetFormTemplateListService } from "../../../../../api/services/aracKontrol/formTemplateServices";
-import { getHataMesaji } from "../apiYardimcilari";
+import { showApiHataMesaji } from "../../../../../utils/apiMesajlari";
 
 // Form şablonları kontrol listelerinde bir kez okunur (en fazla ~10 form): yeni kontrolde şablon seçimi ve
 // liste yanıtında olmayan kontrol yönü (formId → kontrolYonu) için kullanılır.
@@ -17,13 +16,13 @@ const useFormSablonlari = () => {
       .then((res) => {
         if (ignore) return;
         if (!Array.isArray(res?.data)) {
-          message.error(getHataMesaji(res));
+          showApiHataMesaji(res);
           return;
         }
         setSablonlar(res.data);
       })
       .catch((error) => {
-        if (!ignore) message.error(getHataMesaji(error));
+        if (!ignore) showApiHataMesaji(error);
       })
       .finally(() => {
         if (!ignore) setLoading(false);
