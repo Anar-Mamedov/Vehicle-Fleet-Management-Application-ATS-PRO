@@ -2,14 +2,27 @@ import React from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import PropTypes from "prop-types";
 import { Radio } from "antd";
+import styled from "styled-components";
 
 const DEFAULT_COLOR = "#1677ff";
 
-const buttonStyle = {
+// Düğmeler arasında boşluk olduğu için Ant Design'ın bitişik düğmelere çizdiği ayırıcı çizgi (::before) her düğmenin
+// solunda çift kenarlık gibi görünür; her düğmenin kendi kenarlığı olduğundan ayırıcı gizlenir.
+const StyledRadioGroup = styled(Radio.Group)`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  .ant-radio-button-wrapper::before {
+    display: none;
+  }
+`;
+
+// Ant Design düğme içeriğini kendi span'ine koyar; ikon ile metin arasındaki boşluk bu iç içerikte verilir
+const contentStyle = {
   display: "inline-flex",
   alignItems: "center",
   gap: "6px",
-  fontSize: "13px",
 };
 
 // Sabit seçeneklerden yalnızca birinin buton görünümünde seçildiği global alan (ör. Uygun / Uygun Değil / Uygulanamaz).
@@ -22,7 +35,7 @@ const RadioButtonGroupInput = ({ name, options = [], readonly, onChange }) => {
       name={name}
       control={control}
       render={({ field }) => (
-        <Radio.Group
+        <StyledRadioGroup
           value={field.value ?? null}
           disabled={readonly}
           optionType="button"
@@ -30,7 +43,6 @@ const RadioButtonGroupInput = ({ name, options = [], readonly, onChange }) => {
             field.onChange(e.target.value);
             onChange?.(e.target.value);
           }}
-          style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}
         >
           {options.map((option) => {
             const color = option.color || DEFAULT_COLOR;
@@ -41,7 +53,7 @@ const RadioButtonGroupInput = ({ name, options = [], readonly, onChange }) => {
                 key={option.value}
                 value={option.value}
                 style={{
-                  ...buttonStyle,
+                  fontSize: "13px",
                   borderRadius: "6px",
                   borderInlineStartWidth: "1px",
                   color: selected ? color : undefined,
@@ -49,12 +61,14 @@ const RadioButtonGroupInput = ({ name, options = [], readonly, onChange }) => {
                   backgroundColor: selected ? `${color}14` : undefined,
                 }}
               >
-                {option.icon}
-                {option.label}
+                <span style={contentStyle}>
+                  {option.icon}
+                  {option.label}
+                </span>
               </Radio.Button>
             );
           })}
-        </Radio.Group>
+        </StyledRadioGroup>
       )}
     />
   );
