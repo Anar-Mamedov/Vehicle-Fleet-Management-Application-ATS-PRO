@@ -142,7 +142,7 @@ describe("buildKontrolFiltreleri", () => {
       aracIds: [],
       surucuIds: [],
       lokasyonIds: [3],
-      personelIds: [],
+      islemYapanIds: [],
       formIds: [],
       baslangicTarih: "2026-11-01T00:00:00",
       bitisTarih: "2026-11-30T23:59:59",

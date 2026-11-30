@@ -125,7 +125,7 @@ const KontrolDetayDrawer = ({ open, kayitId, yenilemeAnahtari, onClose, onUyguns
           <Alan label={t("kontrolTarihi")}>{kayit?.tarih ? <KontrolTarihi tarih={kayit.tarih} /> : null}</Alan>
           <Alan label={t("kontrolNoktasi")}>{kayit?.lokasyonIsim}</Alan>
           <Alan label={t("kontrolEden")} span={12}>
-            {kayit?.personelIsim}
+            {kayit?.islemYapanIsim}
           </Alan>
         </div>
 

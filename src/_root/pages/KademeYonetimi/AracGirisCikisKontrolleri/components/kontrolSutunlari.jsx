@@ -110,12 +110,12 @@ export const getKontrolSutunlari = ({ gecmis, kontrolYonleri, onPlakaTikla }) =>
   },
   {
     title: t("kontrolEden"),
-    dataIndex: "personelIsim",
-    key: "personelIsim",
+    dataIndex: "islemYapanIsim",
+    key: "islemYapanIsim",
     width: 160,
     visible: true,
     ellipsis: true,
-    sorter: (a, b) => compareText(a.personelIsim, b.personelIsim),
+    sorter: (a, b) => compareText(a.islemYapanIsim, b.islemYapanIsim),
     render: (text) => text || "—",
   },
   {
