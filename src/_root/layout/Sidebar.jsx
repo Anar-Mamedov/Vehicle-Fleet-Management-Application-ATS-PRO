@@ -127,7 +127,7 @@ export const MENU_MODULE_BY_KEY = {
   // Backend takip paneli modüllerini tanımlayana kadar üst menünün ("kademeYonetimi") yetkisiyle görünür.
   "kademe-is-takip-paneli": ["kademeIsTakipPaneli", "kademeYonetimi"],
   "malzeme-talepleri-takip-paneli": ["malzemeTalepleriTakipPaneli", "kademeYonetimi"],
-  // Backend araç giriş/çıkış kontrol modüllerini tanımlayana kadar üst menünün ("kademeYonetimi") yetkisiyle görünür.
+  // Araç Giriş-Çıkış Kontrolleri ayrı bir ana menüdür; backend bu modülleri tanımlayana kadar Kademe Yönetimi ("kademeYonetimi") yetkisiyle görünür.
   "arac-giris-cikis-kontrolleri": ["aracGirisCikisKontrolleri", "kademeYonetimi"],
   "kontrol-islemleri": ["kontrolIslemleri", "kademeYonetimi"],
   "kontrol-gecmisi": ["kontrolGecmisi", "kademeYonetimi"],
@@ -535,27 +535,27 @@ const Sidebar = ({ collapsed }) => {
             icon: <InboxOutlined />,
             label: <Link to={"/malzeme-talepleri-takip-paneli"}>{t("malzemeTalepleriTakipPaneli")}</Link>,
           },
+        ],
+      },
+      {
+        key: "arac-giris-cikis-kontrolleri",
+        icon: <SafetyOutlined />,
+        label: t("aracGirisCikisKontrolleri"),
+        children: [
           {
-            key: "arac-giris-cikis-kontrolleri",
-            icon: <SafetyOutlined />,
-            label: t("aracGirisCikisKontrolleri"),
-            children: [
-              {
-                key: "kontrol-islemleri",
-                icon: <AppstoreOutlined />,
-                label: <Link to={"/kontrol-islemleri"}>{t("kontrolIslemleri")}</Link>,
-              },
-              {
-                key: "kontrol-gecmisi",
-                icon: <HistoryOutlined />,
-                label: <Link to={"/kontrol-gecmisi"}>{t("kontrolGecmisi")}</Link>,
-              },
-              {
-                key: "form-sablonlari",
-                icon: <BookOutlined />,
-                label: <Link to={"/form-sablonlari"}>{t("formSablonlari")}</Link>,
-              },
-            ],
+            key: "kontrol-islemleri",
+            icon: <AppstoreOutlined />,
+            label: <Link to={"/kontrol-islemleri"}>{t("kontrolIslemleri")}</Link>,
+          },
+          {
+            key: "kontrol-gecmisi",
+            icon: <HistoryOutlined />,
+            label: <Link to={"/kontrol-gecmisi"}>{t("kontrolGecmisi")}</Link>,
+          },
+          {
+            key: "form-sablonlari",
+            icon: <BookOutlined />,
+            label: <Link to={"/form-sablonlari"}>{t("formSablonlari")}</Link>,
           },
         ],
       },
