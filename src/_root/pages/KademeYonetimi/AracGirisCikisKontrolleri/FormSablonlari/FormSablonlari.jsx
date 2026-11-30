@@ -9,8 +9,7 @@ import { includesSearchText } from "../../../../../utils/searchUtils";
 import SelectInput from "../../../../components/form/selects/SelectInput";
 import { GetFormTemplateItemByIdService, GetFormTemplateListService, UpdateFormTemplateItemService } from "../../../../../api/services/aracKontrol/formTemplateServices";
 import { TakipKartIzgarasi } from "../../components/TakipKarti";
-import { showApiBasariMesaji, showApiHataMesaji } from "../../../../../utils/apiMesajlari";
-import { isBasariliYanit } from "../apiYardimcilari";
+import { showApiHataMesaji, showApiSonucMesaji } from "../../../../../utils/apiMesajlari";
 import { SABLON_DURUM_FILTRESI, SABLON_MODAL_MODU, YENI_KONTROL_SABLON_STATE, getSablonDurumFiltreOptions, getVarlikTipiOptions } from "./constants";
 import { buildSablonBody, getSablonFormValues } from "./formHelpers";
 import SablonKarti from "./components/SablonKarti";
@@ -81,12 +80,7 @@ const FormSablonlari = () => {
 
       const values = getSablonFormValues(detay.data);
       const response = await UpdateFormTemplateItemService(buildSablonBody({ ...values, durum: !values.durum }));
-      if (!isBasariliYanit(response)) {
-        showApiHataMesaji(response);
-        return;
-      }
-
-      showApiBasariMesaji(response);
+      if (!showApiSonucMesaji(response)) return;
       fetchSablonlar();
     } catch (error) {
       showApiHataMesaji(error);

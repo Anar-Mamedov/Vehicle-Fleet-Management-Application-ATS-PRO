@@ -13,8 +13,7 @@ import LokasyonTablo from "../../../../../components/form/LokasyonTable";
 import FormField from "../../../KademeTanimlari/components/FormField";
 import { hintStyle } from "../../../KademeTanimlari/components/uiStyles";
 import { AddFormTemplateItemService, GetFormTemplateItemByIdService, UpdateFormTemplateItemService } from "../../../../../../api/services/aracKontrol/formTemplateServices";
-import { showApiBasariMesaji, showApiHataMesaji } from "../../../../../../utils/apiMesajlari";
-import { isBasariliYanit } from "../../apiYardimcilari";
+import { showApiHataMesaji, showApiSonucMesaji } from "../../../../../../utils/apiMesajlari";
 import { SABLON_MODAL_MODU, getKontrolYonuOptions, getVarlikTipiOptions } from "../constants";
 import { buildSablonBody, getDefaultSablonValues, getKopyaSablonFormValues, getSablonFormValues } from "../formHelpers";
 import KontrolMaddeleri from "./KontrolMaddeleri";
@@ -82,12 +81,7 @@ const SablonModal = ({ open, mod, sablonId, onClose, onSaved }) => {
       const body = buildSablonBody(values, silinenMaddeIds);
       const response = body.siraNo > 0 ? await UpdateFormTemplateItemService(body) : await AddFormTemplateItemService(body);
 
-      if (!isBasariliYanit(response)) {
-        showApiHataMesaji(response);
-        return;
-      }
-
-      showApiBasariMesaji(response);
+      if (!showApiSonucMesaji(response)) return;
       closeModal();
       onSaved();
     } catch (error) {
