@@ -40,8 +40,9 @@ const formatStatisticValue = (value) => {
   return formatNumberWithLocale(value, decimalDigits, decimalDigits);
 };
 
-// durumIds tanımlı kutuya tıklanınca liste o iş emri durumlarıyla filtrelenir. Diğer kutular iş/talep sayar,
-// iş emri listesinde karşılık gelen bir filtre olmadığı için tıklanamaz.
+// durumIds tanımlı kutuya tıklanınca durum filtresi o iş emri durumlarıyla dolar ve liste filtrelenir.
+// Devam Eden İşler ve Durdu / Bekliyor iş sayar; liste en yakın iş emri durumuyla süzülür, satır sayısı kutudaki sayıdan farklı olabilir.
+// Açık Malzeme Talepleri'nin iş emri durumlarında karşılığı olmadığı için tıklanamaz.
 const IsEmriStatisticsCards = ({ request, onFiltreSec }) => {
   const [loading, setLoading] = useState(false);
   const [values, setValues] = useState(EMPTY_VALUES);
@@ -80,8 +81,8 @@ const IsEmriStatisticsCards = ({ request, onFiltreSec }) => {
 
   const cardConfigs = [
     { title: t("acikIsEmirleri"), value: formatStatisticValue(values[0]), icon: <FileTextOutlined style={ICON_STYLE} />, durumIds: [DURUM.BEKLIYOR, DURUM.DEVAM_EDIYOR] },
-    { title: t("devamEdenIsler"), value: formatStatisticValue(values[1]), icon: <ToolOutlined style={ICON_STYLE} /> },
-    { title: t("durduBekliyor"), value: formatStatisticValue(values[2]), icon: <PauseCircleOutlined style={ICON_STYLE} /> },
+    { title: t("devamEdenIsler"), value: formatStatisticValue(values[1]), icon: <ToolOutlined style={ICON_STYLE} />, durumIds: [DURUM.DEVAM_EDIYOR] },
+    { title: t("durduBekliyor"), value: formatStatisticValue(values[2]), icon: <PauseCircleOutlined style={ICON_STYLE} />, durumIds: [DURUM.BEKLIYOR] },
     { title: t("acikMalzemeTalepleri"), value: formatStatisticValue(values[3]), icon: <InboxOutlined style={ICON_STYLE} /> },
   ];
 
