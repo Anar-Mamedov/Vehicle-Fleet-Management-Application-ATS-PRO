@@ -9,6 +9,7 @@ import AxiosInstance from "../../../../../api/http.jsx";
 import { t } from "i18next";
 import { GetPhotosByRefGroupService } from "../../../../../api/services/upload/services";
 import { uploadPhoto } from "../../../../../utils/upload";
+import { showApiHataMesaji, showApiSonucMesaji } from "../../../../../utils/apiMesajlari";
 
 export default function EditModal({ selectedRow, onDrawerClose, drawerVisible, onRefresh }) {
   const [loading, setLoading] = useState(false);
@@ -134,20 +135,14 @@ export default function EditModal({ selectedRow, onDrawerClose, drawerVisible, o
 
     try {
       const response = await AxiosInstance.post("RequestNotification/UpdateRequestItem", payload);
-      if (response.data.statusCode === 200 || response.data.statusCode === 201 || response.data.statusCode === 202) {
-        uploadImages(requestId);
-        message.success(t("guncellemeBasarili"));
-        reset();
-        onDrawerClose();
-        if (onRefresh) onRefresh();
-      } else if (response.data.statusCode === 401) {
-        message.error(t("buIslemiYapmayaYetkinizBulunmamaktadir"));
-      } else {
-        message.error(t("basarisizOlundu"));
-      }
+      if (!showApiSonucMesaji(response)) return;
+      uploadImages(requestId);
+      reset();
+      onDrawerClose();
+      if (onRefresh) onRefresh();
     } catch (error) {
       console.error("Güncelleme hatası:", error);
-      message.error(t("hataOlustu"));
+      showApiHataMesaji(error);
     } finally {
       setSaving(false);
     }
