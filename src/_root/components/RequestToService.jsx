@@ -4,6 +4,7 @@ import ServisTanim from "../pages/sistem-tanimlari/servis-tanim/ServisTanim";
 import EditDrawer from "../pages/vehicles-control/ServisIslemleri/Update/EditDrawer";
 import AxiosInstance from "../../api/http";
 import { t } from "i18next";
+import { showApiHataMesaji, showApiSonucMesaji } from "../../utils/apiMesajlari";
 
 export default function RequestToService({ selectedRows = [], refreshTableData, hidePopover }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -61,23 +62,21 @@ export default function RequestToService({ selectedRows = [], refreshTableData, 
 
       // API'ye gönder
       const response = await AxiosInstance.post("RequestNotifHandler/ToServiceItem", requestBody);
+      if (!showApiSonucMesaji(response)) return;
 
-      if (response?.data?.statusCode === 200 || response?.data?.statusCode === 206) {
-        message.success("Servis işlemi başarıyla oluşturuldu!");
-        handleCloseModal();
-        if (hidePopover) hidePopover();
-        if (refreshTableData) refreshTableData();
+      handleCloseModal();
+      if (hidePopover) hidePopover();
+      if (refreshTableData) refreshTableData();
 
-        // Eğer tek bir kayıt seçiliyse EditDrawer'ı aç
-        if (selectedRows.length === 1 && response.data.data) {
-          setEditDrawer({
-            visible: true,
-            data: { key: response.data.data },
-          });
-        }
+      // Eğer tek bir kayıt seçiliyse EditDrawer'ı aç
+      if (selectedRows.length === 1 && response.data.data) {
+        setEditDrawer({
+          visible: true,
+          data: { key: response.data.data },
+        });
       }
     } catch (error) {
-      message.error(error.response?.data?.message || "Servis işlemi oluşturulurken bir hata oluştu.");
+      showApiHataMesaji(error);
     } finally {
       setLoading(false);
     }
