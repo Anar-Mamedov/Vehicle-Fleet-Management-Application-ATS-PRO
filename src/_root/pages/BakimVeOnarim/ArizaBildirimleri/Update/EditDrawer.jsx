@@ -27,6 +27,7 @@ export default function EditModal({ selectedRow, onDrawerClose, drawerVisible, o
       plakaID: null,
       lokasyon: null,
       lokasyonID: null,
+      km: null,
       aciklama: "",
       files: [],
       talepDurum: "",
@@ -92,6 +93,7 @@ export default function EditModal({ selectedRow, onDrawerClose, drawerVisible, o
         setValue("plakaID", item?.aracId || null);
         setValue("lokasyon", item?.lokasyon || null);
         setValue("lokasyonID", item?.lokasyonId || null);
+        setValue("km", item?.km ?? null);
         setValue("aciklama", item?.aciklama || "");
         setValue("files", []);
         setValue("talepDurum", item?.talepDurum || "");
@@ -127,6 +129,7 @@ export default function EditModal({ selectedRow, onDrawerClose, drawerVisible, o
       talepOncelik: data.talepOncelik || requestItem?.talepOncelik || "",
       talepTur: "ariza",
       talepEdenId: requestItem?.talepEdenId ?? requestItem?.talepEdenID ?? Number(localStorage.getItem("id")),
+      km: Number(data.km) || 0,
     };
 
     try {
