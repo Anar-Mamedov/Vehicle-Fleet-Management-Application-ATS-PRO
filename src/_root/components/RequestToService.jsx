@@ -56,6 +56,7 @@ export default function RequestToService({ selectedRows = [], refreshTableData, 
         talepEdilenNesne: `${row.plaka} -> servisKayidi`,
         talepDurum: row.talepDurum || "",
         isDriver: row.isDriver,
+        km: row.km || 0,
       }));
 
       // API'ye gönder
