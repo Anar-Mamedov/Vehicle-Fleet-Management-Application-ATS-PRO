@@ -10,7 +10,7 @@ describe("sidebar module permissions", () => {
       },
     ];
 
-    const result = filterMenuItemsByModules(items, new Set(["filoYonetimi", "arac"]));
+    const result = filterMenuItemsByModules(items, new Set(["filoYonetimi", "araclar"]));
 
     expect(result).toEqual([
       {
@@ -28,7 +28,7 @@ describe("sidebar module permissions", () => {
       },
     ];
 
-    const result = filterMenuItemsByModules(items, new Set(["arac"]));
+    const result = filterMenuItemsByModules(items, new Set(["araclar"]));
 
     expect(result).toEqual([]);
   });
@@ -109,7 +109,7 @@ describe("sidebar module permissions", () => {
   });
 
   it("shows kademe tracking panels by assigned work and material request permissions", () => {
-    expect(filterMenuItemsByModules(kademeTrackingMenu, new Set(["kademeYonetimi", "atananIsler"]))).toEqual([
+    expect(filterMenuItemsByModules(kademeTrackingMenu, new Set(["kademeYonetimi", "isTakipPaneli"]))).toEqual([
       { key: KADEME_KEY, children: [WORK_TRACKING_ITEM] },
     ]);
     expect(filterMenuItemsByModules(kademeTrackingMenu, new Set(["kademeYonetimi", "malzemeTalepleri"]))).toEqual([
