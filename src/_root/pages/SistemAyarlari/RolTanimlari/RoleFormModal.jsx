@@ -20,16 +20,14 @@ const DEFAULT_VALUES = {
 };
 
 const MODULE_TRANSLATION_KEYS = {
-  arac: "araclar",
   bakimServis: "bakim&ServisYonetimi",
   depoTanimlari: "malzemeDepoTanimlari",
   hgsGecisIslemleri: "hgs&gecisIslemleri",
+  isTakipPaneli: "kademeIsTakipPaneli",
   malzemeAnalizi: "malzemeTuketimAnalizi",
-  maliyetAnalizi: "maliyetAnalizleri",
-  markaModeller: "markaModelTanimlari",
-  performansAnalizi: "performansAnalizleri",
+  markalarModeller: "markaModel",
   stokMalzeme: "stok&malzemeYonetimi",
-  yakitAnalizi: "yakitTuketimAnalizleri",
+  yakitAnalizleri: "yakitTuketimAnalizleri",
 };
 
 const PERMISSION_TRANSLATION_KEYS = {
