@@ -18,6 +18,7 @@ export const VARLIK_TIPI = {
 export const CEVAP_TIPI = {
   UYGUN_UYGUN_DEGIL: "Uygun/Uygun Değil",
   EVET_HAYIR: "Evet/Hayır",
+  VAR_YOK: "Var/Yok",
   SECIM: "Seçim",
   METIN: "Metin",
   SAYI: "Sayı",
@@ -32,6 +33,7 @@ const ETIKET_ANAHTARLARI = {
   [VARLIK_TIPI.EKIPMAN]: "ekipman",
   [CEVAP_TIPI.UYGUN_UYGUN_DEGIL]: "cevapTipiUygunUygunDegil",
   [CEVAP_TIPI.EVET_HAYIR]: "cevapTipiEvetHayir",
+  [CEVAP_TIPI.VAR_YOK]: "cevapTipiVarYok",
   [CEVAP_TIPI.SECIM]: "cevapTipiSecim",
   [CEVAP_TIPI.METIN]: "cevapTipiMetin",
   [CEVAP_TIPI.SAYI]: "cevapTipiSayi",

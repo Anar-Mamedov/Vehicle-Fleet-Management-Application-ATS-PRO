@@ -58,6 +58,15 @@ describe("buildSablonBody", () => {
     expect(yeniMadde).toMatchObject({ siraNo: 0, formId: 5, maddeAdi: "Yağ", cevapSecenekleri: ["Var", "Yok"] });
   });
 
+  it("Var/Yok cevap tipli yeni madde seçeneksiz, tipin Türkçe değeriyle gider", () => {
+    const values = getSablonFormValues(detay);
+    values.checkListItems.push({ siraNo: 0, formId: 0, maddeAdi: "Yangın tüpü", cevapTipi: CEVAP_TIPI.VAR_YOK, secenekler: null, cevapSecenekleri: [] });
+
+    const yeniMadde = buildSablonBody(values).checkListItems[2];
+    expect(yeniMadde).toMatchObject({ siraNo: 0, formId: 5, maddeAdi: "Yangın tüpü", cevapTipi: "Var/Yok" });
+    expect(yeniMadde).not.toHaveProperty("cevapSecenekleri");
+  });
+
   it("kayıtlı maddenin cevap tipi ve seçenekleri yüklenen haliyle gider", () => {
     const values = getSablonFormValues(detay);
     values.checkListItems[0] = { ...values.checkListItems[0], secenekler: "Değişti" };

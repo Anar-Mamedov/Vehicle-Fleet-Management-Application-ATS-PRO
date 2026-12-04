@@ -1190,6 +1190,7 @@
   "ekipman": "Оборудование",
   "cevapTipiUygunUygunDegil": "Соответствует / Не соответствует",
   "cevapTipiEvetHayir": "Да / Нет",
+  "cevapTipiVarYok": "Есть / Нет",
   "cevapTipiSecim": "Выбор",
   "cevapTipiMetin": "Текст",
   "cevapTipiSayi": "Число",

@@ -2034,6 +2034,7 @@
   "ekipman": "Equipment",
   "cevapTipiUygunUygunDegil": "Compliant / Non-compliant",
   "cevapTipiEvetHayir": "Yes / No",
+  "cevapTipiVarYok": "Present / Absent",
   "cevapTipiSecim": "Choice",
   "cevapTipiMetin": "Text",
   "cevapTipiSayi": "Number",
