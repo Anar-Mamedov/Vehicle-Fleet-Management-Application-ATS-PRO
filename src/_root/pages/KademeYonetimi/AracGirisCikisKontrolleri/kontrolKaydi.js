@@ -26,21 +26,38 @@ export const SONUC_CEVAPLARI = {
   [SONUC_DURUM.UYGULANMAZ]: "Uygulanmaz",
 };
 
-export const EVET_HAYIR_CEVAPLARI = ["Evet", "Hayır"];
-
 // Sonuç düğmelerine ek olarak açılan cevap alanı. Seçenekleri olan madde (Seçim tipi ya da backend'den seçenekli gelen
 // başka bir tip) seçenekler arasından cevaplanır; Uygun/Uygun Değil ve tanımsız tiplerde ek alan yoktur.
 export const CEVAP_ALANI = {
   EVET_HAYIR: "evetHayir",
+  VAR_YOK: "varYok",
   SECIM: "secim",
   METIN: "metin",
   SAYI: "sayi",
   TARIH: "tarih",
 };
 
+// Sabit iki seçenekle cevaplanan alanlar. Backend'e Türkçe değer gider, ekranda çeviri anahtarıyla gösterilir.
+const SABIT_CEVAPLAR = {
+  [CEVAP_ALANI.EVET_HAYIR]: [
+    { value: "Evet", labelKey: "evet" },
+    { value: "Hayır", labelKey: "hayir" },
+  ],
+  [CEVAP_ALANI.VAR_YOK]: [
+    { value: "Var", labelKey: "var" },
+    { value: "Yok", labelKey: "yok" },
+  ],
+};
+
+export const isSabitCevapAlani = (cevapAlani) => Boolean(SABIT_CEVAPLAR[cevapAlani]);
+
+// Etiketler dil değişimine uysun diye seçenekler her çağrıda üretilir
+export const getSabitCevapOptions = (cevapAlani) => (SABIT_CEVAPLAR[cevapAlani] || []).map(({ value, labelKey }) => ({ value, label: t(labelKey) }));
+
 export const getCevapAlani = (madde) => {
   if (!madde) return null;
   if (madde.cevapTipi === CEVAP_TIPI.EVET_HAYIR) return CEVAP_ALANI.EVET_HAYIR;
+  if (madde.cevapTipi === CEVAP_TIPI.VAR_YOK) return CEVAP_ALANI.VAR_YOK;
   if (madde.cevapTipi !== CEVAP_TIPI.UYGUN_UYGUN_DEGIL && Array.isArray(madde.cevapSecenekleri) && madde.cevapSecenekleri.length > 0) return CEVAP_ALANI.SECIM;
   if (madde.cevapTipi === CEVAP_TIPI.METIN) return CEVAP_ALANI.METIN;
   if (madde.cevapTipi === CEVAP_TIPI.SAYI) return CEVAP_ALANI.SAYI;

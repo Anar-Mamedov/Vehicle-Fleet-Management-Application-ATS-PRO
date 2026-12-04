@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
 import { CEVAP_TIPI } from "../../FormSablonlari/constants";
-import { KAYIT_DURUM, SONUC_CEVAPLARI, SONUC_DURUM, buildKontrolFiltreleri } from "../../kontrolKaydi";
+import { CEVAP_ALANI, KAYIT_DURUM, SONUC_CEVAPLARI, SONUC_DURUM, buildKontrolFiltreleri, getCevapAlani, getSabitCevapOptions, isSabitCevapAlani } from "../../kontrolKaydi";
 import { buildKontrolBody, buildUygunsuzlukGuncellemeBody, getAracSecimDegerleri, getKayitKontrolValues, getKontrolEksikleri, getYeniKontrolValues } from "../formHelpers";
 
 const UYGUN_DEGIL_CEVABI = SONUC_CEVAPLARI[SONUC_DURUM.UYGUN_DEGIL];
@@ -120,6 +120,37 @@ describe("getKontrolEksikleri", () => {
 
     values.sonuclar[0].aciklama = "Hasarlı";
     expect(getKontrolEksikleri(values, sablon)).toBe(0);
+  });
+});
+
+describe("Var/Yok cevap tipi", () => {
+  const varYokSablonu = {
+    ...sablon,
+    checkListItems: [{ siraNo: 201, formId: 10, maddeAdi: "Yangın tüpü", cevapTipi: CEVAP_TIPI.VAR_YOK, zorunlu: true }],
+  };
+
+  it("Var ve Yok seçenekleriyle ayrı bir cevap alanı açar", () => {
+    const cevapAlani = getCevapAlani(varYokSablonu.checkListItems[0]);
+
+    expect(cevapAlani).toBe(CEVAP_ALANI.VAR_YOK);
+    expect(isSabitCevapAlani(cevapAlani)).toBe(true);
+    expect(getSabitCevapOptions(cevapAlani).map((option) => option.value)).toEqual(["Var", "Yok"]);
+  });
+
+  it("zorunlu maddede cevap seçilene kadar eksik sayar, seçilen değeri cevap olarak gönderir", () => {
+    const values = { ...getYeniKontrolValues(varYokSablonu), plakaID: 12, surucuID: 8, km: 1000 };
+    values.sonuclar[0].durum = SONUC_DURUM.UYGUN;
+    expect(getKontrolEksikleri(values, varYokSablonu)).toBe(1);
+
+    values.sonuclar[0].cevap = "Var";
+    expect(getKontrolEksikleri(values, varYokSablonu)).toBe(0);
+    expect(buildKontrolBody({ values, sablon: varYokSablonu, kayit: null, durum: KAYIT_DURUM.UYGUN }).checkResults[0]).toMatchObject({ kontrolMaddeId: 201, cevap: "Var" });
+  });
+
+  it("taslaktaki kayıtlı Yok cevabını forma geri yükler", () => {
+    const taslak = { ...kayit, checkResults: [{ siraNo: 601, kontrolMaddeId: 201, durum: SONUC_DURUM.UYGUN_DEGIL, aciklama: "Eksik", cevap: "Yok" }] };
+
+    expect(getKayitKontrolValues(taslak, varYokSablonu).sonuclar[0]).toMatchObject({ durum: SONUC_DURUM.UYGUN_DEGIL, cevap: "Yok" });
   });
 });
 

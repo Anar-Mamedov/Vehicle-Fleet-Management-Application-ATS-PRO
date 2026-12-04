@@ -11,7 +11,7 @@ import NumberInput from "../../../../../components/form/inputs/NumberInput";
 import DateInput from "../../../../../components/form/date/DateInput";
 import Textarea from "../../../../../components/form/inputs/Textarea";
 import { hintStyle, labelStyle } from "../../../KademeTanimlari/components/uiStyles";
-import { CEVAP_ALANI, EVET_HAYIR_CEVAPLARI, SONUC_DURUM, getCevapAlani } from "../../kontrolKaydi";
+import { CEVAP_ALANI, SONUC_DURUM, getCevapAlani, getSabitCevapOptions, isSabitCevapAlani } from "../../kontrolKaydi";
 
 const satirStyle = {
   display: "flex",
@@ -39,9 +39,7 @@ const getSonucOptions = () => [
 const toOptions = (values) => values.map((value) => ({ value, label: value }));
 
 const CevapAlani = ({ cevapAlani, madde, name }) => {
-  if (cevapAlani === CEVAP_ALANI.EVET_HAYIR) {
-    return <SelectInput name={name} options={EVET_HAYIR_CEVAPLARI.map((value) => ({ value, label: t(value === "Evet" ? "evet" : "hayir") }))} placeholder={t("seciniz")} />;
-  }
+  if (isSabitCevapAlani(cevapAlani)) return <SelectInput name={name} options={getSabitCevapOptions(cevapAlani)} placeholder={t("seciniz")} />;
   if (cevapAlani === CEVAP_ALANI.SECIM) return <SelectInput name={name} options={toOptions(madde.cevapSecenekleri)} placeholder={t("seciniz")} />;
   if (cevapAlani === CEVAP_ALANI.SAYI) return <NumberInput name={name} />;
   if (cevapAlani === CEVAP_ALANI.TARIH) return <DateInput name={name} style={{ width: "100%" }} />;
