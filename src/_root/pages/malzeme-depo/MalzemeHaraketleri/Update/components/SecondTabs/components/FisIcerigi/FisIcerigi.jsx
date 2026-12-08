@@ -8,6 +8,7 @@ import PlakaSelectBox from "../../../../../../../../components/PlakaSelectbox";
 import ModalInput from "../../../../../../../../components/form/inputs/ModalInput";
 import LokasyonTablo from "../../../../../../../../components/form/LokasyonTable";
 import KodIDSelectbox from "../../../../../../../../components/KodIDSelectbox";
+import NumberInput from "../../../../../../../../components/form/inputs/NumberInput";
 
 const { Text, Link } = Typography;
 const { TextArea } = Input;
@@ -776,17 +777,7 @@ function FisIcerigi({ modalOpen }) {
                 maxWidth: "250px",
               }}
             >
-              <Controller
-                name="totalAraToplam"
-                control={control}
-                render={({ field }) => {
-                  // Determine decimal separator based on language
-                  const language = localStorage.getItem("i18nextLng") || "en";
-                  const decimalSeparator = ["tr", "az"].includes(language) ? "," : ".";
-
-                  return <InputNumber {...field} readOnly style={{ width: "100%" }} decimalSeparator={decimalSeparator} precision={2} />;
-                }}
-              />
+              <NumberInput name="totalAraToplam" checked formatSection="stok" formatType="tutar" />
             </div>
           </div>
 
@@ -812,47 +803,17 @@ function FisIcerigi({ modalOpen }) {
                 maxWidth: "250px",
               }}
             >
-              <Controller
+              <NumberInput
                 name="totalIndirim"
-                control={control}
-                render={({ field }) => {
-                  // Determine decimal separator based on language
-                  const language = localStorage.getItem("i18nextLng") || "en";
-                  const decimalSeparator = ["tr", "az"].includes(language) ? "," : ".";
+                formatSection="stok"
+                formatType="tutar"
+                onChange={(value) => {
+                  setIsIndirimManuallyEdited(true);
 
-                  return (
-                    <InputNumber
-                      {...field}
-                      style={{ width: "100%" }}
-                      decimalSeparator={decimalSeparator}
-                      precision={2}
-                      onChange={(value) => {
-                        try {
-                          // With InputNumber, value is already a number (or null)
-                          const numValue = value || 0;
-
-                          // Mark as manually edited
-                          setIsIndirimManuallyEdited(true);
-
-                          // Update the totalIndirim field - store with decimals but display as rounded
-                          field.onChange(numValue.toFixed(2));
-                          setValue("totalIndirim", numValue.toFixed(2));
-
-                          // Get current values
-                          const araToplam = parseFloat(getValues("totalAraToplam")) || 0;
-                          const kdvToplam = parseFloat(getValues("totalKdvToplam")) || 0;
-
-                          // Recalculate general total (araToplam - indirim + kdvToplam)
-                          const newGenelToplam = araToplam - numValue + kdvToplam;
-
-                          // Update the general total
-                          setValue("totalGenelToplam", newGenelToplam.toFixed(2));
-                        } catch (error) {
-                          console.error("Error updating discount:", error);
-                        }
-                      }}
-                    />
-                  );
+                  const araToplam = parseFloat(getValues("totalAraToplam")) || 0;
+                  const kdvToplam = parseFloat(getValues("totalKdvToplam")) || 0;
+                  const newGenelToplam = araToplam - (value || 0) + kdvToplam;
+                  setValue("totalGenelToplam", newGenelToplam.toFixed(2));
                 }}
               />
             </div>
@@ -880,17 +841,7 @@ function FisIcerigi({ modalOpen }) {
                 maxWidth: "250px",
               }}
             >
-              <Controller
-                name="totalKdvToplam"
-                control={control}
-                render={({ field }) => {
-                  // Determine decimal separator based on language
-                  const language = localStorage.getItem("i18nextLng") || "en";
-                  const decimalSeparator = ["tr", "az"].includes(language) ? "," : ".";
-
-                  return <InputNumber {...field} readOnly style={{ width: "100%" }} decimalSeparator={decimalSeparator} precision={2} />;
-                }}
-              />
+              <NumberInput name="totalKdvToplam" checked formatSection="stok" formatType="tutar" />
             </div>
           </div>
 
@@ -916,17 +867,7 @@ function FisIcerigi({ modalOpen }) {
                 maxWidth: "250px",
               }}
             >
-              <Controller
-                name="totalGenelToplam"
-                control={control}
-                render={({ field }) => {
-                  // Determine decimal separator based on language
-                  const language = localStorage.getItem("i18nextLng") || "en";
-                  const decimalSeparator = ["tr", "az"].includes(language) ? "," : ".";
-
-                  return <InputNumber {...field} readOnly style={{ width: "100%" }} decimalSeparator={decimalSeparator} precision={2} />;
-                }}
-              />
+              <NumberInput name="totalGenelToplam" checked formatSection="stok" formatType="tutar" />
             </div>
           </div>
         </div>
