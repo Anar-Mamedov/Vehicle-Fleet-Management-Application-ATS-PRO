@@ -6,6 +6,7 @@ import { PlusOutlined } from "@ant-design/icons";
 import { t } from "i18next";
 import { CodeItemValidateService } from "../../../../../api/services/code/services";
 import { AddServiceItemService, GetIsEmriCodeService } from "../../../../../api/services/isEmri/services";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import GenelBilgiler from "../tabs/GenelBilgiler";
 import Aciklama from "../tabs/Aciklama";
 import { hintStyle } from "../../KademeTanimlari/components/uiStyles";
@@ -17,7 +18,8 @@ const KOD_KONTROL_GECIKMESI_MS = 400;
 
 const AddModal = ({ onRefresh }) => {
   const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const [kodDurumu, setKodDurumu] = useState("normal");
 
   const methods = useForm({ defaultValues: getDefaultIsEmriValues() });
@@ -58,13 +60,13 @@ const AddModal = ({ onRefresh }) => {
   }, [open, servisNo]);
 
   const closeModal = () => {
+    kilidiAc();
     setOpen(false);
     setKodDurumu("normal");
     reset(getDefaultIsEmriValues());
   };
 
-  const onSubmit = handleSubmit(async (values) => {
-    setSaving(true);
+  const kaydet = async (values, gecerliMi) => {
     try {
       // Gecikmeli kontrol henüz sonuçlanmadan kaydedilebileceği için numara kayıttan hemen önce bir kez daha doğrulanır
       const kodKontrol = await CodeItemValidateService({ tableName: IS_EMRI_KOD_TABLE_NAME, code: values.servisNo });
@@ -79,17 +81,17 @@ const AddModal = ({ onRefresh }) => {
 
       if (isSuccessResponse(response)) {
         message.success(getKayitBasariMesaji(response.data, values));
-        closeModal();
+        if (gecerliMi()) closeModal();
         onRefresh();
       } else {
         message.error(t("islemBasarisiz"));
       }
     } catch {
       message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
     }
-  });
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi))());
 
   const items = [
     {
