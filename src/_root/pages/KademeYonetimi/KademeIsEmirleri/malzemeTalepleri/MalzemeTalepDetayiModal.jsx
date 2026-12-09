@@ -5,6 +5,7 @@ import { Button, Modal, Spin, Table, message } from "antd";
 import { t } from "i18next";
 import { GetMaterialRequestItemByIdService, GetServiceWorkCardsByServiceIdService, UpdateMaterialRequestService } from "../../../../../api/services/isEmri/services";
 import { compareDatesForSorter, formatDateForApi, formatIsoDateTimeForApi, toDayjsOrNull } from "../../../../../utils/dateUtils";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import { formatDateByLocale } from "../../../../components/FormattedDate";
 import DateInput from "../../../../components/form/date/DateInput";
 import TextInput from "../../../../components/form/inputs/TextInput";
@@ -101,7 +102,8 @@ OzetAlani.propTypes = {
 // readOnly (kapalı/iptal iş emri, kapalı iş) talebi durumundan bağımsız olarak yalnızca görüntülenir hale getirir.
 const MalzemeTalepDetayiModal = ({ open, isEmriId, talepId, durum, readOnly = false, onClose, onChange }) => {
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const [talep, setTalep] = useState(null);
 
   const methods = useForm({ defaultValues: getDefaultValues() });
@@ -133,6 +135,7 @@ const MalzemeTalepDetayiModal = ({ open, isEmriId, talepId, durum, readOnly = fa
   }, [open, isEmriId, talepId, reset]);
 
   const closeModal = () => {
+    kilidiAc();
     setTalep(null);
     reset(getDefaultValues());
     onClose();
@@ -163,7 +166,7 @@ const MalzemeTalepDetayiModal = ({ open, isEmriId, talepId, durum, readOnly = fa
     setValue("malzemeTanim", null);
   };
 
-  const onSubmit = handleSubmit(async (values) => {
+  const kaydet = async (values, gecerliMi) => {
     if (!(Number(values.talepMiktar) > 0)) {
       message.warning(t("talepMiktariSifirdanBuyukOlmali"));
       return;
@@ -174,7 +177,6 @@ const MalzemeTalepDetayiModal = ({ open, isEmriId, talepId, durum, readOnly = fa
       return;
     }
 
-    setSaving(true);
     try {
       // Formda olmayan alanlar (talep no, talep eden, talep tarihi) detaydan aynen geri gönderilir
       const response = await UpdateMaterialRequestService({
@@ -194,16 +196,16 @@ const MalzemeTalepDetayiModal = ({ open, isEmriId, talepId, durum, readOnly = fa
       if (isSuccessResponse(response)) {
         message.success(t("islemBasarili"));
         onChange();
-        closeModal();
+        if (gecerliMi()) closeModal();
       } else {
         message.error(t("islemBasarisiz"));
       }
     } catch {
       message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
     }
-  });
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi))());
 
   const tarihceKolonlari = [
     { title: t("tarihSaat"), dataIndex: "tarih", key: "tarih", width: 170, render: (tarih) => formatTarihSaatDegeri(tarih) },
