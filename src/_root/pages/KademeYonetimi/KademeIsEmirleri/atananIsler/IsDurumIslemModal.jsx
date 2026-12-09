@@ -5,6 +5,7 @@ import { Alert, Button, Modal, Spin, message } from "antd";
 import { CheckCircleOutlined, CloseCircleOutlined, PauseOutlined } from "@ant-design/icons";
 import { t } from "i18next";
 import { GetMaterialRequestListByServiceIdService } from "../../../../../api/services/isEmri/services";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import Textarea from "../../../../components/form/inputs/Textarea";
 import FormField from "../../KademeTanimlari/components/FormField";
 import { cardStyle, hintStyle } from "../../KademeTanimlari/components/uiStyles";
@@ -94,7 +95,8 @@ const getAcikTalepSayisi = async (servisSiraNo, isId) => {
 // İş kartı ve iş emri durumu modal açılınca yeniden okunur; kilitli ya da bu işleme uygun olmayan işte kayıt kapalıdır.
 const IsDurumIslemModal = ({ open, islem, isId, onClose, onSaved }) => {
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const [bilgi, setBilgi] = useState(null);
   const [acikTalepSayisi, setAcikTalepSayisi] = useState(0);
   const onayAktif = useOnayAktif(ONAY_TANIMI.IS_TAMAMLAMA, open && islem === IS_ISLEMI.BITIR);
@@ -140,6 +142,7 @@ const IsDurumIslemModal = ({ open, islem, isId, onClose, onSaved }) => {
   }, [open, isId, islem, reset]);
 
   const closeModal = () => {
+    kilidiAc();
     reset({ aciklama: null });
     setBilgi(null);
     onClose();
@@ -152,8 +155,7 @@ const IsDurumIslemModal = ({ open, islem, isId, onClose, onSaved }) => {
   const islemUygun = bilgi ? getIsIslemleri(kart.durum)[islem] : false;
   const kayitPasif = loading || !bilgi || Boolean(kilitMesajKey) || !islemUygun || !aciklama?.trim();
 
-  const onSubmit = handleSubmit(async (values) => {
-    setSaving(true);
+  const kaydet = async (values, gecerliMi) => {
     try {
       const sonuc = await updateIsDurumu(isId, islem, values.aciklama);
       if (!sonuc.basarili) {
@@ -162,14 +164,14 @@ const IsDurumIslemModal = ({ open, islem, isId, onClose, onSaved }) => {
       }
 
       message.success(t(metinler.basariKey));
-      closeModal();
+      if (gecerliMi()) closeModal();
       onSaved();
     } catch {
       message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
     }
-  });
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi))());
 
   const title = (
     <div className="flex" style={{ gap: "12px", alignItems: "flex-start" }}>
