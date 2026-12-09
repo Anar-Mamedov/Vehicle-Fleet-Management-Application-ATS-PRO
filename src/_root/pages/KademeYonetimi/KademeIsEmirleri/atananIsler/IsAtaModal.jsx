@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import PropTypes from "prop-types";
 import { FormProvider, useForm } from "react-hook-form";
 import { Button, Modal, message } from "antd";
 import { t } from "i18next";
 import { AddServiceWorkCardService, GetIscilikNoService } from "../../../../../api/services/isEmri/services";
+import { showApiHataMesaji, showApiSonucMesaji } from "../../../../../utils/apiMesajlari";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import { formatDateForApi, formatTimeForApi, isEndBeforeStart } from "../../../../../utils/dateUtils";
 import DateInput from "../../../../components/form/date/DateInput";
 import TimeInput from "../../../../components/form/date/TimeInput";
@@ -14,7 +16,7 @@ import KademePersonelSelectbox from "../../../../components/KademePersonelSelect
 import IsTanimiTablo from "../../../../components/IsTanimiTablo";
 import FormField from "../../KademeTanimlari/components/FormField";
 import { hintStyle } from "../../KademeTanimlari/components/uiStyles";
-import { IS_NO_TABLE_NAME, IS_TURU_KOD_ID, isSuccessResponse } from "../constants";
+import { IS_NO_TABLE_NAME, IS_TURU_KOD_ID } from "../constants";
 
 const ACIKLAMA_MAKSIMUM_UZUNLUK = 500;
 
@@ -39,7 +41,8 @@ const getDefaultValues = () => ({
 // İş emrine yeni iş atar; personel yalnızca iş emrinin kademesine atanmış personellerden seçilir.
 // İş numarası modal açılınca numaratörden (ISCILIK_KOD) gelir; benzersizliği alan ve kayıt sırasında denetlenir.
 const IsAtaModal = ({ open, isEmriId, aracId, kademeId, onClose, onSaved }) => {
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (aynı iş birden çok kez atanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const methods = useForm({ defaultValues: getDefaultValues() });
   const { handleSubmit, reset, setValue } = methods;
 
@@ -61,17 +64,20 @@ const IsAtaModal = ({ open, isEmriId, aracId, kademeId, onClose, onSaved }) => {
   }, [open, setValue]);
 
   const closeModal = () => {
+    kilidiAc();
     reset(getDefaultValues());
     onClose();
   };
 
-  const onSubmit = handleSubmit(async (values) => {
+  const isiAta = async (values, gecerliMi) => {
+    // Modal doğrulama sürerken kapatıldıysa iş gönderilmez
+    if (!gecerliMi()) return;
+
     if (isEndBeforeStart(values.baslamaTarih, values.baslamaSaat, values.bitisTarih, values.bitisSaat)) {
       message.warning(t("bitisBaslamadanOnceOlamaz"));
       return;
     }
 
-    setSaving(true);
     try {
       const response = await AddServiceWorkCardService({
         isNo: values.isNo || "",
@@ -88,19 +94,22 @@ const IsAtaModal = ({ open, isEmriId, aracId, kademeId, onClose, onSaved }) => {
         isFromIsEmri: true,
       });
 
-      if (isSuccessResponse(response)) {
-        message.success(t("islemBasarili"));
-        closeModal();
-        onSaved();
-      } else {
-        message.error(response?.data?.message || t("islemBasarisiz"));
-      }
-    } catch {
-      message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
+      if (!showApiSonucMesaji(response)) return;
+
+      // İş eklendi: liste her durumda yenilenir, modal ise istek sürerken kapatılmadıysa kapatılır
+      if (gecerliMi()) closeModal();
+      onSaved();
+    } catch (error) {
+      showApiHataMesaji(error);
     }
-  });
+  };
+
+  // Düğme ve form gönderimi (Enter) aynı kilitten geçer. İş numarasının benzersizliği kayıtta API'ye sorulduğu için
+  // kilit doğrulamadan önce kurulur.
+  const onSubmit = (event) => {
+    event?.preventDefault();
+    return gonder((gecerliMi) => handleSubmit((values) => isiAta(values, gecerliMi))(event));
+  };
 
   const footer = [
     <Button key="back" className="btn btn-min cancel-btn" onClick={closeModal}>
@@ -121,7 +130,7 @@ const IsAtaModal = ({ open, isEmriId, aracId, kademeId, onClose, onSaved }) => {
   return (
     <Modal title={modalTitle} open={open} onCancel={closeModal} maskClosable={false} footer={footer} width={760} destroyOnClose>
       <FormProvider {...methods}>
-        <form>
+        <form onSubmit={onSubmit}>
           <div className="grid" style={{ rowGap: "16px", columnGap: "16px", paddingTop: "8px" }}>
             <FormField span={4} label={t("isNo")}>
               <BenzersizKodInput name="isNo" tableName={IS_NO_TABLE_NAME} />
