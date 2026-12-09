@@ -12,6 +12,7 @@ import {
 } from "../../../../../api/services/isEmri/services";
 import { GetMaterialListByWareHouseIdService } from "../../../../../api/services/malzeme/services";
 import { formatDateAndTimeForApi } from "../../../../../utils/dateUtils";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import DateInput from "../../../../components/form/date/DateInput";
 import TimeInput from "../../../../components/form/date/TimeInput";
 import NumberInput from "../../../../components/form/inputs/NumberInput";
@@ -105,7 +106,8 @@ const getDepoStogu = async (depoId, talep) => {
 // GetById yanıtında durum gelmeyebildiği için durum açan listedeki satırdan da verilir.
 const MalzemeTeslimEtModal = ({ open, isEmriId, aracId, talepId, durum, onClose, onSaved }) => {
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const [talep, setTalep] = useState(null);
   const [isEmri, setIsEmri] = useState(null);
   const [kilitMesajKey, setKilitMesajKey] = useState(null);
@@ -183,6 +185,7 @@ const MalzemeTeslimEtModal = ({ open, isEmriId, aracId, talepId, durum, onClose,
   }, [open, stoklu, cikisDepoID, talep]);
 
   const closeModal = () => {
+    kilidiAc();
     setTalep(null);
     setIsEmri(null);
     setKilitMesajKey(null);
@@ -203,7 +206,7 @@ const MalzemeTeslimEtModal = ({ open, isEmriId, aracId, talepId, durum, onClose,
     message.warning(t(yalnizcaDepoEksik ? "stokluMalzemedeCikisDeposuZorunlu" : "zorunluAlanlariDoldurun"));
   };
 
-  const onSubmit = handleSubmit(async (values) => {
+  const kaydet = async (values, gecerliMi) => {
     if (kilitMesajKey) return;
 
     // Teslim miktarı 0'dan büyük, teslim bekleyen miktardan büyük olmayan bir tam sayı olmalıdır (servis tam sayı bekler)
@@ -213,7 +216,6 @@ const MalzemeTeslimEtModal = ({ open, isEmriId, aracId, talepId, durum, onClose,
       return;
     }
 
-    setSaving(true);
     try {
       const response = await UpdateMaterialRequestQuantityUsedService({
         siraNo: talepId,
@@ -232,17 +234,17 @@ const MalzemeTeslimEtModal = ({ open, isEmriId, aracId, talepId, durum, onClose,
 
       if (isSuccessResponse(response)) {
         message.success(t("malzemeTeslimEdildi"));
-        closeModal();
+        if (gecerliMi()) closeModal();
         onSaved();
       } else {
         message.error(response?.data?.message || t("islemBasarisiz"));
       }
     } catch {
       message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
     }
-  }, handleInvalid);
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi), handleInvalid)());
 
   const teslimPasif = loading || !talep || Boolean(kilitMesajKey);
 
