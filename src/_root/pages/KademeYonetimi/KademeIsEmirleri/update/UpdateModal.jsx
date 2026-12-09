@@ -4,6 +4,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { Button, Modal, Spin, Tabs, Tag, message } from "antd";
 import { t } from "i18next";
 import { GetServiceCardCostService, GetVehicleServiceByIdService, UpdateServiceItemService } from "../../../../../api/services/isEmri/services";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import DosyaUpload from "../../../../components/Dosya/DosyaUpload";
 import ResimUpload from "../../../../components/Resim/ResimUpload";
 import GenelBilgiler from "../tabs/GenelBilgiler";
@@ -32,7 +33,8 @@ const tagStyle = {
 // Modal destroyOnClose olduğu için sekmeler her açılışta bu değerle yeniden kurulur.
 const UpdateModal = ({ selectedRow, open, onClose, onRefresh, baslangicSekmesi = "genelBilgiler" }) => {
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const [detay, setDetay] = useState(null);
   // Atanan işlerde, malzeme taleplerinde veya kullanılan malzemelerde değişiklik olduysa iş emri kaydedilmeden kapatılsa da liste yenilenir
   const [islerDegisti, setIslerDegisti] = useState(false);
@@ -126,6 +128,7 @@ const UpdateModal = ({ selectedRow, open, onClose, onRefresh, baslangicSekmesi =
   }, [reloadMalzemeler, reloadTalepler, reloadIsler, refreshOzetVeMaliyet]);
 
   const closeModal = ({ listeyiYenile = islerDegisti } = {}) => {
+    kilidiAc();
     if (listeyiYenile) onRefresh();
     setIslerDegisti(false);
     onClose();
@@ -141,25 +144,26 @@ const UpdateModal = ({ selectedRow, open, onClose, onRefresh, baslangicSekmesi =
   // Tamamlanan iş emrinde de atanan işlerin durumu, malzeme talebi ve teslim kapalıdır
   const isIslemleriKilitli = isIsEmriIsIslemleriKilitli(durum);
 
-  const onSubmit = handleSubmit(async (values) => {
+  const kaydet = async (values, gecerliMi) => {
     if (!detay || saltOkunur) return;
 
-    setSaving(true);
     try {
       const response = await UpdateServiceItemService({ siraNo: isEmriId, ...buildKorunanServisAlanlari(detay), ...buildIsEmriBody(values, detay.durumBilgisi) });
 
       if (isSuccessResponse(response)) {
         message.success(getKayitBasariMesaji(response.data, values));
-        closeModal({ listeyiYenile: true });
+        // Modal istek sürerken kapatıldıysa yalnızca liste yenilenir
+        if (gecerliMi()) closeModal({ listeyiYenile: true });
+        else onRefresh();
       } else {
         message.error(t("islemBasarisiz"));
       }
     } catch {
       message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
     }
-  });
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi))());
 
   const items = [
     {
