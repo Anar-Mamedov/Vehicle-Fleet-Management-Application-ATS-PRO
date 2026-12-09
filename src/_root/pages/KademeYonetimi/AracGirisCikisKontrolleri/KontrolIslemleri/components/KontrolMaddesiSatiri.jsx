@@ -80,7 +80,7 @@ const KontrolMaddesiSatiri = ({ madde, index }) => {
             </Tag>
           )}
         </div>
-        <RadioButtonGroupInput name={`sonuclar.${index}.durum`} options={getSonucOptions()} />
+        <RadioButtonGroupInput name={`sonuclar.${index}.durum`} options={getSonucOptions()} allowDeselect />
       </div>
 
       {cevapAlani && (
