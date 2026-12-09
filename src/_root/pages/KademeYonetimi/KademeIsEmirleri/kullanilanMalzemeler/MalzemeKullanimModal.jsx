@@ -6,6 +6,7 @@ import { CalculatorOutlined, FileTextOutlined, InboxOutlined } from "@ant-design
 import { t } from "i18next";
 import { AddServiceMaterialMovementService, GetMaterialMovementByIdService, UpdateServiceMaterialMovementService } from "../../../../../api/services/isEmri/services";
 import { formatNumberWithLocale } from "../../../../../hooks/FormattedNumber";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import DateInput from "../../../../components/form/date/DateInput";
 import TextInput from "../../../../components/form/inputs/TextInput";
 import NumberInput from "../../../../components/form/inputs/NumberInput";
@@ -61,7 +62,8 @@ const clearMalzemeSecimi = (setValue) => {
 const MalzemeKullanimModal = ({ open, kayitId, kopyalanacakId, isEmriId, aracId, readOnly = false, onClose, onSaved }) => {
   const [activeTab, setActiveTab] = useState("malzeme");
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const [detay, setDetay] = useState(null);
 
   const isUpdate = Boolean(kayitId);
@@ -124,6 +126,7 @@ const MalzemeKullanimModal = ({ open, kayitId, kopyalanacakId, isEmriId, aracId,
   }, [watch, setValue, clearErrors]);
 
   const closeModal = () => {
+    kilidiAc();
     setDetay(null);
     reset(getDefaultMalzemeKullanimValues());
     onClose();
@@ -147,14 +150,13 @@ const MalzemeKullanimModal = ({ open, kayitId, kopyalanacakId, isEmriId, aracId,
     message.warning(t(yalnizcaDepoEksik ? "stokluMalzemedeCikisDeposuZorunlu" : "zorunluAlanlariDoldurun"));
   };
 
-  const onSubmit = handleSubmit(async (values) => {
+  const kaydet = async (values, gecerliMi) => {
     if (!(Number(values.miktar) > 0)) {
       setActiveTab("malzeme");
       message.warning(t("kullanilanMiktarSifirdanBuyukOlmali"));
       return;
     }
 
-    setSaving(true);
     try {
       const response = isUpdate
         ? await UpdateServiceMaterialMovementService(buildMalzemeKullanimGuncellemeBody(values, detay, isEmriId))
@@ -162,17 +164,17 @@ const MalzemeKullanimModal = ({ open, kayitId, kopyalanacakId, isEmriId, aracId,
 
       if (isSuccessResponse(response)) {
         message.success(t(isUpdate ? "malzemeKullanimiGuncellendi" : "malzemeKullanimiEklendi"));
-        closeModal();
+        if (gecerliMi()) closeModal();
         onSaved();
       } else {
         message.error(t("islemBasarisiz"));
       }
     } catch {
       message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
     }
-  }, handleInvalid);
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi), handleInvalid)());
 
   const malzemeSecimiKilitli = isUpdate || readOnly;
 
