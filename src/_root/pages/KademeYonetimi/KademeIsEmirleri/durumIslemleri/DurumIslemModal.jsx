@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { t } from "i18next";
 import { GetVehicleServiceByIdService } from "../../../../../api/services/isEmri/services";
 import { formatDateForApi, formatTimeForApi, getStartEndPickerLimits, isEndBeforeStart, toDayjsOrNull, toTimeDayjsOrNull } from "../../../../../utils/dateUtils";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import DateInput from "../../../../components/form/date/DateInput";
 import TimeInput from "../../../../components/form/date/TimeInput";
 import Textarea from "../../../../components/form/inputs/Textarea";
@@ -103,7 +104,8 @@ ZorunluTarihSaat.propTypes = {
 // Kapatma reddedilirse (ör. periyodik bakımda geçersiz km) modal açık kalır, kullanıcı km'yi düzeltip yeniden dener.
 const DurumIslemModal = ({ open, islem, kayitlar, onClose, onSaved }) => {
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   // Plaka ve servis tanımı backend'e gönderilmez; tanım gösterilir, ikisi bakım ötelemesi mesajında kullanılır
   const [kapatilanIsEmri, setKapatilanIsEmri] = useState(null);
 
@@ -156,6 +158,7 @@ const DurumIslemModal = ({ open, islem, kayitlar, onClose, onSaved }) => {
   }, [open, kapatma, kapatilanId, reset]);
 
   const closeModal = () => {
+    kilidiAc();
     reset(getDefaultValues());
     onClose();
   };
@@ -163,24 +166,21 @@ const DurumIslemModal = ({ open, islem, kayitlar, onClose, onSaved }) => {
   // Kapatmada periyodik bakım ötelendiyse yanıttaki hedef km/tarih bildirilir; diğer işlemlerde genel mesaj kalır
   const getBasariMesaji = kapatma ? (responseData) => getKayitBasariMesaji(responseData, kapatilanIsEmri || {}) : undefined;
 
-  const onSubmit = handleSubmit(async (values) => {
+  const kaydet = async (values, gecerliMi) => {
     // Takvim yeni seçimi engeller; iş emrinden hatalı gelen ya da sonradan aynı güne çekilen değerler burada yakalanır
     if (kapatma && isEndBeforeStart(values.baslamaTarih, values.baslamaSaat, values.bitisTarih, values.bitisSaat)) {
       message.warning(t("bitisBaslamadanOnceOlamaz"));
       return;
     }
 
-    setSaving(true);
-    try {
-      const basarili = await uygulaDurumIslemi(kayitlar, (siraNo) => buildDurumIslemBody({ islem, values, siraNo }), getBasariMesaji);
-      if (basarili) {
-        closeModal();
-        onSaved();
-      }
-    } finally {
-      setSaving(false);
+    const basarili = await uygulaDurumIslemi(kayitlar, (siraNo) => buildDurumIslemBody({ islem, values, siraNo }), getBasariMesaji);
+    if (basarili) {
+      if (gecerliMi()) closeModal();
+      onSaved();
     }
-  });
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi))());
 
   const islemAdi = ISLEM_BASLIKLARI[islem] ? t(ISLEM_BASLIKLARI[islem]) : "";
 
