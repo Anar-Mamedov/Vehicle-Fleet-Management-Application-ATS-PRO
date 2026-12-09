@@ -6,6 +6,7 @@ import { BorderOutlined, CaretRightOutlined, CheckOutlined, ClockCircleOutlined,
 import { t } from "i18next";
 import { UpdateServiceWorkCardService } from "../../../../../api/services/isEmri/services";
 import { formatDateForApi, formatTimeForApi, isEndBeforeStart, toDayjsOrNull, toTimeDayjsOrNull } from "../../../../../utils/dateUtils";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import DateInput from "../../../../components/form/date/DateInput";
 import TimeInput from "../../../../components/form/date/TimeInput";
 import NumberInput from "../../../../components/form/inputs/NumberInput";
@@ -104,7 +105,8 @@ const mapKartToFormValues = (kart) => ({
 // readOnly (kapalı/iptal iş emri), tamamlanan/iptal edilen iş veya tamamlanan iş emri detayı yalnızca görüntülenir hale getirir.
 const IsDetayiModal = ({ open, isId, kademeId, readOnly = false, onClose, onChange }) => {
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const [durumDegisiyor, setDurumDegisiyor] = useState(false);
   const [bilgi, setBilgi] = useState(null);
   const [durumIslemi, setDurumIslemi] = useState(null);
@@ -141,6 +143,7 @@ const IsDetayiModal = ({ open, isId, kademeId, readOnly = false, onClose, onChan
   }, [open, isId, reset]);
 
   const closeModal = () => {
+    kilidiAc();
     setBilgi(null);
     setDurumIslemi(null);
     reset(getDefaultValues());
@@ -200,15 +203,15 @@ const IsDetayiModal = ({ open, isId, kademeId, readOnly = false, onClose, onChan
   const kilitMesajKey = bilgi ? getIsKartiKilitMesajKey(kart.durum, bilgi.isEmriDurumu) : null;
   const saltOkunur = readOnly || Boolean(kilitMesajKey);
 
-  const onSubmit = handleSubmit(async (values) => {
-    if (saltOkunur) return;
+  const kaydet = async (values, gecerliMi) => {
+    // İş numarası değiştiyse benzersizliği kayıtta API'ye sorulur; modal bu sırada kapatıldıysa güncelleme gönderilmez
+    if (saltOkunur || !gecerliMi()) return;
 
     if (isEndBeforeStart(values.baslamaTarih, values.baslamaSaat, values.bitisTarih, values.bitisSaat)) {
       message.warning(t("bitisBaslamadanOnceOlamaz"));
       return;
     }
 
-    setSaving(true);
     try {
       const response = await UpdateServiceWorkCardService({
         siraNo: isId,
@@ -230,13 +233,13 @@ const IsDetayiModal = ({ open, isId, kademeId, readOnly = false, onClose, onChan
 
       message.success(t("islemBasarili"));
       onChange();
-      closeModal();
+      if (gecerliMi()) closeModal();
     } catch {
       message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
     }
-  });
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi))());
 
   const islemDevamEdiyor = loading || saving || durumDegisiyor;
   const islemler = kart && !saltOkunur ? getIsIslemleri(kart.durum) : {};
