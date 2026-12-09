@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import PropTypes from "prop-types";
 import dayjs from "dayjs";
 import { FormProvider, useForm } from "react-hook-form";
@@ -7,6 +7,7 @@ import { t } from "i18next";
 import { AddMaterialRequestService, GetMalzemeTalepNoService, GetServiceWorkCardByIdService } from "../../../../../api/services/isEmri/services";
 import { CodeItemValidateService } from "../../../../../api/services/code/services";
 import { formatDateAndTimeForApi, formatDateForApi } from "../../../../../utils/dateUtils";
+import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import DateInput from "../../../../components/form/date/DateInput";
 import TimeInput from "../../../../components/form/date/TimeInput";
 import TextInput from "../../../../components/form/inputs/TextInput";
@@ -48,7 +49,8 @@ const getDefaultValues = (isId, isTanim) => ({
 // İş emrine bağlı yeni malzeme talebi oluşturur.
 // İlgili iş isteğe bağlıdır; Atanan İşler'den açılınca o iş seçili gelir, seçilmezse isId 0 gider.
 const MalzemeTalepEtModal = ({ open, isEmriId, aracId, kademeId, isId = 0, isTanim, onClose, onSaved }) => {
-  const [saving, setSaving] = useState(false);
+  // Gönderim sürerken ikinci istek gönderilmez (çift tıklamada aynı kayıt tekrarlanmasın)
+  const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const methods = useForm({ defaultValues: getDefaultValues() });
   const { getValues, handleSubmit, reset, setValue } = methods;
 
@@ -76,6 +78,7 @@ const MalzemeTalepEtModal = ({ open, isEmriId, aracId, kademeId, isId = 0, isTan
   }, [open, isId, isTanim, reset, getValues, setValue]);
 
   const closeModal = () => {
+    kilidiAc();
     reset(getDefaultValues());
     onClose();
   };
@@ -112,13 +115,12 @@ const MalzemeTalepEtModal = ({ open, isEmriId, aracId, kademeId, isId = 0, isTan
     return response?.data?.status !== false && isIsKartiKapali(response?.data?.durum);
   };
 
-  const onSubmit = handleSubmit(async (values) => {
+  const kaydet = async (values, gecerliMi) => {
     if (!(Number(values.talepMiktar) > 0)) {
       message.warning(t("talepMiktariSifirdanBuyukOlmali"));
       return;
     }
 
-    setSaving(true);
     try {
       if (await isIlgiliIsKapali(values.ilgiliIsID)) {
         message.warning(t("isKartiKapaliIslemYapilamaz"));
@@ -148,17 +150,17 @@ const MalzemeTalepEtModal = ({ open, isEmriId, aracId, kademeId, isId = 0, isTan
 
       if (isSuccessResponse(response)) {
         message.success(t("malzemeTalebiOlusturuldu"));
-        closeModal();
+        if (gecerliMi()) closeModal();
         onSaved();
       } else {
         message.error(t("islemBasarisiz"));
       }
     } catch {
       message.error(t("islemBasarisiz"));
-    } finally {
-      setSaving(false);
     }
-  });
+  };
+
+  const onSubmit = () => gonder((gecerliMi) => handleSubmit((values) => kaydet(values, gecerliMi))());
 
   const footer = [
     <Button key="back" className="btn btn-min cancel-btn" onClick={closeModal}>
