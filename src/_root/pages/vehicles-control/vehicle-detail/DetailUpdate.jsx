@@ -4,13 +4,14 @@ import { t } from "i18next";
 import dayjs from "dayjs";
 import { LoadingOutlined } from "@ant-design/icons";
 import { LuEllipsis, LuQrCode, LuRefreshCw, LuX } from "react-icons/lu";
-import { Button, ConfigProvider, message, Modal, Spin, Tabs, Alert } from "antd";
+import { Button, ConfigProvider, Modal, Spin, Tabs, Alert } from "antd";
 import PropTypes from "prop-types";
 import { PlakaContext } from "../../../../context/plakaSlice";
 import { GetVehicleByIdService, UpdateVehicleService } from "../../../../api/services/vehicles/vehicles/services";
 import { GetPhotosByRefGroupService } from "../../../../api/services/upload/services";
 import { CodeItemValidateService } from "../../../../api/services/code/services";
 import { toNullable, toNullableId } from "../../../../utils/formValueUtils";
+import { showApiHataMesaji, showApiSonucMesaji } from "../../../../utils/apiMesajlari";
 import AxiosInstance from "../../../../api/http";
 import Arsivle from "../vehicles/components/ContextMenu/components/Arsivle";
 import ArsivdenCikar from "../vehicles/components/ContextMenu/components/ArsivdenCikar";
@@ -456,7 +457,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
       departmanId: values.departmanID || 0,
       surucuId: values.surucuId || 0,
       bagliAracId: values.bagliAracId || 0,
-      vitesTipiKodId: values.vitesTipiID,
+      vitesTipiKodId: values.vitesTipiID || 0,
       yedekAnahtarKodId: values.yedekAnahtarID || 0,
       hgsNo: values.hgsNo,
       muayeneTarih: values?.muayeneTarih ? dayjs(values?.muayeneTarih).format("YYYY-MM-DD") : null,
@@ -490,18 +491,15 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
       ozelAlan12: values.ozelAlan12,
     };
     setLoading(true);
-    UpdateVehicleService(data).then((res) => {
-      if (res.data.statusCode === 200) {
+    UpdateVehicleService(data)
+      .then((res) => {
+        if (!showApiSonucMesaji(res)) return;
         setStatus(true);
-        setLoading(false);
-        message.success("Güncelleme başarılı!");
         onSuccess?.();
         handleCancel();
-      } else if (res.data.statusCode === 401) {
-        message.error("Güncelleme Yetkiniz Bulunmamaktadır!");
-        setLoading(false);
-      }
-    });
+      })
+      .catch((error) => showApiHataMesaji(error))
+      .finally(() => setLoading(false));
   });
 
   const personalProps = {
