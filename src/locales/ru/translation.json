@@ -436,6 +436,7 @@
   "kmSonra": "через {{count}} км",
   "kmVeGunSonra": "через {{km}} км / {{days}} дн.",
   "gunGecti": "{{count}} дн. просрочено",
+  "gunKaldi": "осталось {{count}} дн.",
   "kmGecti": "{{count}} км просрочено",
   "kmVeGunGecti": "{{km}} км / {{days}} дн. просрочено",
   "istenAyrilmaTarih": "Дата увольнения",

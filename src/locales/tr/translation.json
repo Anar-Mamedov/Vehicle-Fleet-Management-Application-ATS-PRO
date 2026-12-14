@@ -1658,6 +1658,7 @@
   "kmSonra": "{{count}} km sonra",
   "kmVeGunSonra": "{{km}} km / {{days}} gün sonra",
   "gunGecti": "{{count}} gün geçti",
+  "gunKaldi": "{{count}} gün kaldı",
   "kmGecti": "{{count}} km geçti",
   "kmVeGunGecti": "{{km}} km / {{days}} gün geçti",
   "dosyaKartNormalBelge": "Normal Belge",

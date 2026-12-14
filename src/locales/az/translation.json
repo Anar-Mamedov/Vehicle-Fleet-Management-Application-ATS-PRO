@@ -906,6 +906,7 @@
   "kmSonra": "{{count}} km sonra",
   "kmVeGunSonra": "{{km}} km / {{days}} gün sonra",
   "gunGecti": "{{count}} gün keçdi",
+  "gunKaldi": "{{count}} gün qaldı",
   "kmGecti": "{{count}} km keçdi",
   "kmVeGunGecti": "{{km}} km / {{days}} gün keçdi",
   "onay": "Təsdiq",

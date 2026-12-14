@@ -1409,6 +1409,7 @@
   "kmSonra": "in {{count}} km",
   "kmVeGunSonra": "in {{km}} km / {{days}} days",
   "gunGecti": "{{count}} days overdue",
+  "gunKaldi": "{{count}} days left",
   "kmGecti": "{{count}} km overdue",
   "kmVeGunGecti": "{{km}} km / {{days}} days overdue",
   "dosyaKartNormalBelge": "Standard Document",
