@@ -164,6 +164,18 @@ export const compareDatesForSorter = (firstValue, secondValue) => {
   return firstDate.valueOf() - secondDate.valueOf();
 };
 
+// Tarihe kaç takvim günü kaldığını döndürür: bugün 0, gelecek pozitif, geçmiş negatif. Boş veya geçersiz değerde null.
+export const getDaysUntil = (value, referenceDate = dayjs()) => {
+  const targetDate = toDayjsOrNull(value);
+  const reference = toDayjsOrNull(referenceDate);
+
+  if (!targetDate || !reference) {
+    return null;
+  }
+
+  return targetDate.startOf("day").diff(reference.startOf("day"), "day");
+};
+
 // Tarih aralığının kapsadığı her ayın ilk gününü sırayla döndürür (aylık grafiklerde verisi olmayan ayları da göstermek için).
 export const getMonthsInRange = (startValue, endValue) => {
   const startDate = toDayjsOrNull(startValue);

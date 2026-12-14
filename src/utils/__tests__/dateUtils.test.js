@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
-import { combineDateAndTime, formatDateAndTimeForApi, formatDateForApi, formatIsoDateTimeForApi, formatTimeForApi, getStartEndPickerLimits, toDayjsOrNull, toTimeDayjsOrNull } from "../dateUtils";
+import { combineDateAndTime, formatDateAndTimeForApi, formatDateForApi, formatIsoDateTimeForApi, formatTimeForApi, getDaysUntil, getStartEndPickerLimits, toDayjsOrNull, toTimeDayjsOrNull } from "../dateUtils";
 
 const DATE_VALUE = "2026-08-25";
 
@@ -95,5 +95,26 @@ describe("dateUtils start/end picker limits", () => {
     expect(differentDays.disabledEndTime()).toEqual({});
     expect(emptyEndTime.disabledStartTime()).toEqual({});
     expect(emptyEndTime.disabledEndTime().disabledHours()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+});
+
+describe("getDaysUntil", () => {
+  const TODAY = dayjs("2026-12-14 16:45");
+
+  it("counts calendar days regardless of the time of day", () => {
+    expect(getDaysUntil("2026-12-14", TODAY)).toBe(0);
+    expect(getDaysUntil("2026-12-15 00:10", TODAY)).toBe(1);
+    expect(getDaysUntil(dayjs("2027-01-13"), TODAY)).toBe(30);
+  });
+
+  it("returns a negative count for past dates", () => {
+    expect(getDaysUntil("2026-12-13 23:59", TODAY)).toBe(-1);
+    expect(getDaysUntil("2026-11-14", TODAY)).toBe(-30);
+  });
+
+  it("returns null for empty or invalid values", () => {
+    expect(getDaysUntil(null, TODAY)).toBeNull();
+    expect(getDaysUntil("", TODAY)).toBeNull();
+    expect(getDaysUntil("not-a-date", TODAY)).toBeNull();
   });
 });
