@@ -3,13 +3,43 @@ import { FormProvider, useForm } from "react-hook-form";
 import PropTypes from "prop-types";
 import dayjs from "dayjs";
 import { t } from "i18next";
-import { Button, Modal, Tabs, message } from "antd";
-import { PlusOutlined, LoadingOutlined } from "@ant-design/icons";
+import { Alert, Button, ConfigProvider, Modal, Tabs, message } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+import { LuSave, LuX } from "react-icons/lu";
 import { AddVehicleService } from "../../../../../api/services/vehicles/vehicles/services";
 import GeneralInfo from "./GeneralInfo";
 import PersonalFields from "../../../../components/form/personal-fields/PersonalFields";
+import TextInput from "../../../../components/form/inputs/TextInput";
+import NumberInput from "../../../../components/form/inputs/NumberInput";
+import ModalInput from "../../../../components/form/inputs/ModalInput";
+import DatePickerSelectYear from "../../../../components/form/inputs/DatePickerSelectYear";
+import LokasyonTablo from "../../../../components/form/LokasyonTable";
+import Marka from "../../../../components/form/selects/Marka";
+import Model from "../../../../components/form/selects/Model";
+import Driver from "../../../../components/form/selects/Driver";
+import MaterialType from "../../../../components/form/selects/MaterialType";
+import KodIDSelectbox from "../../../../components/KodIDSelectbox";
+import AlanGrubu from "../components/AracKarti/AlanGrubu";
+import FormAlani from "../components/AracKarti/FormAlani";
+import KartBolumu from "../components/AracKarti/KartBolumu";
+import SekmeEtiketi from "../components/AracKarti/SekmeEtiketi";
+import { KART_PENCERESI_STILLERI, SEKME_TEMASI } from "../components/AracKarti/aracKartiTemasi";
+import {
+  BaslikButonlari,
+  BaslikButonu,
+  BosFotograf,
+  FotografKutusu,
+  FotografSutunu,
+  KartBasligi,
+  KartBaslikMetni,
+  KartSayfasi,
+  UstKart,
+  UstKartIzgarasi,
+} from "../components/AracKarti/AracKartiStilleri";
 import { CodeItemValidateService } from "../../../../../api/services/code/services";
 import AxiosInstance from "../../../../../api/http";
+
+const ALWAYS_REQUIRED_FIELDS = ["plaka", "aracTip", "lokasyon", "marka", "model", "yakitTip"];
 
 const AddModal = ({ setStatus, onRefresh }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -18,6 +48,7 @@ const AddModal = ({ setStatus, onRefresh }) => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [mandatoryFields, setMandatoryFields] = useState({});
+  const [isLokasyonModalOpen, setIsLokasyonModalOpen] = useState(false);
 
   const [fields, setFields] = useState([
     {
@@ -141,7 +172,11 @@ const AddModal = ({ setStatus, onRefresh }) => {
   const methods = useForm({
     defaultValues: defaultValues,
   });
-  const { handleSubmit, reset, watch } = methods;
+  const { handleSubmit, reset, watch, setValue } = methods;
+
+  const isRequired = (key) => {
+    return ALWAYS_REQUIRED_FIELDS.includes(key) || (mandatoryFields ? mandatoryFields[key] === true : false);
+  };
 
   useEffect(() => {
     if (watch("plaka")) {
@@ -265,39 +300,40 @@ const AddModal = ({ setStatus, onRefresh }) => {
     mandatoryFields,
   };
 
+  const handleClose = () => {
+    setIsModalOpen(false);
+    setActiveKey("1");
+    reset(defaultValues);
+    setIsValid("normal");
+    setErrorMessage("");
+  };
+
   const items = [
     {
       key: "1",
-      label: t("genelBilgiler"),
+      label: <SekmeEtiketi label={t("genelBilgiler")} />,
       forceRender: true,
-      children: <GeneralInfo isValid={isValid} mandatoryFields={mandatoryFields} />,
+      children: <GeneralInfo mandatoryFields={mandatoryFields} />,
     },
     {
       key: "2",
-      label: t("ozelAlanlar"),
+      label: <SekmeEtiketi label={t("ozelAlanlar")} />,
       forceRender: true,
-      children: <PersonalFields personalProps={personalProps} />,
+      children: (
+        <KartBolumu>
+          <PersonalFields personalProps={personalProps} />
+        </KartBolumu>
+      ),
     },
   ];
 
-  const footer = [
-    <Button key="submit" type="primary" className="btn btn-min primary-btn" onClick={handleOk} disabled={isValid === "error"} loading={loading}>
-      {t("kaydet")}
-    </Button>,
-    <Button
-      key="back"
-      className="btn btn-min cancel-btn"
-      onClick={() => {
-        setIsModalOpen(false);
-        reset(defaultValues);
-        setIsValid("normal");
-        setActiveKey("1");
-        setErrorMessage("");
-      }}
-    >
-      {t("kapat")}
-    </Button>,
-  ];
+  // Plaka benzersizlik kontrolü: kayıtlıysa kırmızı, boştaysa yeşil kenarlık; boşken kartın kendi kenarlığı
+  let plakaStyle;
+  if (isValid === "error") {
+    plakaStyle = { borderColor: "#dc3545" };
+  } else if (isValid === "success") {
+    plakaStyle = { borderColor: "#23b545" };
+  }
 
   return (
     <div>
@@ -311,26 +347,97 @@ const AddModal = ({ setStatus, onRefresh }) => {
         <PlusOutlined /> {t("ekle")}
       </Button>
       <Modal
-        title={t("yeniAracGiris")}
+        title={null}
+        closable={false}
         open={isModalOpen}
-        onOk={handleOk}
-        onCancel={() => {
-          setIsModalOpen(false);
-          setActiveKey("1");
-          reset(defaultValues);
-          setIsValid("normal");
-          setErrorMessage("");
-        }}
+        onCancel={handleClose}
         maskClosable={false}
-        footer={footer}
-        width={1200}
+        footer={null}
+        width="90%"
+        style={{ top: 20, maxWidth: 1400 }}
+        styles={KART_PENCERESI_STILLERI}
         destroyOnClose
       >
-        {errorMessage && <div style={{ marginBottom: 16, color: "red" }}>{errorMessage}</div>}
         <FormProvider {...methods}>
           <form>
-            <Tabs activeKey={activeKey} onChange={setActiveKey} items={items} />
+            <KartSayfasi>
+              <KartBasligi>
+                <KartBaslikMetni>{t("yeniAracGiris")}</KartBaslikMetni>
+                <BaslikButonlari>
+                  <BaslikButonu $ton="lacivert" icon={<LuSave />} onClick={handleOk} disabled={isValid === "error"} loading={loading}>
+                    {t("kaydet")}
+                  </BaslikButonu>
+                  <BaslikButonu $ton="koyu" icon={<LuX />} onClick={handleClose}>
+                    {t("kapat")}
+                  </BaslikButonu>
+                </BaslikButonlari>
+              </KartBasligi>
+
+              {errorMessage && <Alert type="error" showIcon message={errorMessage} />}
+
+              <UstKart>
+                <UstKartIzgarasi>
+                  <FotografSutunu>
+                    <FotografKutusu>
+                      <BosFotograf src="/images/ResimYok.jpeg" alt="" />
+                    </FotografKutusu>
+                  </FotografSutunu>
+
+                  <AlanGrubu sutun={3}>
+                    <FormAlani label={t("plaka")} required={isRequired("plaka")}>
+                      <TextInput name="plaka" style={plakaStyle} required={isRequired("plaka")} />
+                    </FormAlani>
+                    <FormAlani label={t("aracTip")} required={isRequired("aracTip")}>
+                      <KodIDSelectbox name1="aracTip" kodID={100} isRequired={isRequired("aracTip")} />
+                    </FormAlani>
+                    <FormAlani label={t("guncelKm")} required={isRequired("guncelKm")}>
+                      <NumberInput name="guncelKm" required={isRequired("guncelKm")} />
+                    </FormAlani>
+                    <FormAlani label={t("lokasyon")} required={isRequired("lokasyon")}>
+                      <ModalInput
+                        name="lokasyon"
+                        readonly={true}
+                        required={isRequired("lokasyon")}
+                        onPlusClick={() => setIsLokasyonModalOpen(true)}
+                        onMinusClick={() => {
+                          setValue("lokasyon", null);
+                          setValue("lokasyonId", null);
+                        }}
+                      />
+                    </FormAlani>
+                    <FormAlani label={t("marka")} required={isRequired("marka")}>
+                      <Marka required={isRequired("marka")} />
+                    </FormAlani>
+                    <FormAlani label={t("model")} required={isRequired("model")}>
+                      <Model required={isRequired("model")} />
+                    </FormAlani>
+                    <FormAlani label={t("surucu")} required={isRequired("surucu")}>
+                      <Driver required={isRequired("surucu")} />
+                    </FormAlani>
+                    <FormAlani label={t("yakitTip")} required={isRequired("yakitTip")}>
+                      <MaterialType name="yakitTip" codeName="yakitTipId" type="YAKIT" required={isRequired("yakitTip")} />
+                    </FormAlani>
+                    <FormAlani label={t("modelYili")} required={isRequired("yil")}>
+                      <DatePickerSelectYear name="yil" required={isRequired("yil")} />
+                    </FormAlani>
+                  </AlanGrubu>
+                </UstKartIzgarasi>
+              </UstKart>
+
+              <ConfigProvider theme={SEKME_TEMASI}>
+                <Tabs activeKey={activeKey} onChange={setActiveKey} items={items} />
+              </ConfigProvider>
+            </KartSayfasi>
           </form>
+
+          <LokasyonTablo
+            isModalVisible={isLokasyonModalOpen}
+            setIsModalVisible={setIsLokasyonModalOpen}
+            onSubmit={(selectedData) => {
+              setValue("lokasyon", selectedData.location);
+              setValue("lokasyonId", selectedData.key);
+            }}
+          />
         </FormProvider>
       </Modal>
     </div>
