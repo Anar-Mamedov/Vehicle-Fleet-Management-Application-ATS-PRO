@@ -24,26 +24,27 @@ export const KartSayfasi = styled.div`
   }
 `;
 
+// Başlık satırı ve başlık metni, uygulamadaki diğer pencere başlıklarıyla aynıdır
+// (src/styles/components/antd.css > .ant-modal-title, telefonda responsive.css'teki 18px).
 export const KartBasligi = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
 `;
 
 export const KartBaslikMetni = styled.h1`
   margin: 0;
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
-  font-size: 26px;
-  line-height: 32px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: ${RENKLER.slate900};
+  font-size: 24px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--primary);
 
   @media ${MOBIL} {
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 18px;
   }
 `;
 
