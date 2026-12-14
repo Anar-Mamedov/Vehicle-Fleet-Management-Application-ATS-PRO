@@ -2,20 +2,22 @@ import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { t } from "i18next";
 import {
-  DownOutlined,
-  UserOutlined,
-  IdcardOutlined,
-  CarOutlined,
-  ApiOutlined,
-  BranchesOutlined,
-  CreditCardOutlined,
-  DatabaseOutlined,
-  SolutionOutlined,
-  ShoppingCartOutlined,
-} from "@ant-design/icons";
-import { PiGearSixBold } from "react-icons/pi";
-import { MdHealthAndSafety } from "react-icons/md";
-import { Button, Dropdown, Space } from "antd";
+  LuBanknote,
+  LuBoxes,
+  LuChevronDown,
+  LuClipboardCheck,
+  LuDisc,
+  LuFileText,
+  LuIdCard,
+  LuMapPinned,
+  LuPackage,
+  LuShieldCheck,
+  LuShoppingCart,
+  LuUserCog,
+  LuWrench,
+} from "react-icons/lu";
+import { Dropdown } from "antd";
+import { DetayButonu } from "../../vehicles/components/AracKarti/AracKartiStilleri";
 import Ruhsat from "./modals/ruhsat/Ruhsat";
 import Ekspertiz from "./modals/ekspertiz/Ekspertiz";
 import Teknik from "./modals/teknik/Teknik";
@@ -30,6 +32,8 @@ import Lokasyonlar from "./modals/lokasyon/Surucu";
 // import Lastik from "./modals/lastik/Lastik";
 import AksYapilandirma from "../../../LastikYonetimi/LastikIslemleri/Update/EditDrawer.jsx";
 
+const menuIkonStyle = { fontSize: 16, color: "#94a3b8" };
+
 const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
   const [selectedItem, setSelectedItem] = useState(null);
 
@@ -37,55 +41,55 @@ const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
     {
       label: t("ruhsatBilgileri"),
       key: "1",
-      icon: <IdcardOutlined className="text-info" />,
+      icon: <LuFileText style={menuIkonStyle} />,
     },
     {
       label: t("teknikBilgiler"),
       key: "2",
-      icon: <BranchesOutlined className="text-info" />,
+      icon: <LuWrench style={menuIkonStyle} />,
     },
     {
       label: t("ekspertizBilgiler"),
       key: "4",
-      icon: <CarOutlined className="text-info" />,
+      icon: <LuClipboardCheck style={menuIkonStyle} />,
     },
     {
       label: t("lastikBilgiler"),
       key: "11",
-      icon: <PiGearSixBold className="text-info" />,
+      icon: <LuDisc style={menuIkonStyle} />,
     },
     {
       label: t("aracSuruculeri"),
       key: "3",
-      icon: <UserOutlined className="text-info" />,
+      icon: <LuUserCog style={menuIkonStyle} />,
     },
     {
       label: t("lokasyonDegisiklikleri"),
       key: "13",
-      icon: <UserOutlined className="text-info" />,
+      icon: <LuMapPinned style={menuIkonStyle} />,
     },
 
     {
       label: t("garantiBilgiler"),
       key: "8",
-      icon: <MdHealthAndSafety className="text-info" />,
+      icon: <LuShieldCheck style={menuIkonStyle} />,
     },
 
     {
       label: t("tasitKartiYetkiBelgeleri"),
       key: "9",
-      icon: <SolutionOutlined className="text-info" />,
+      icon: <LuIdCard style={menuIkonStyle} />,
     },
     {
       label: t("aksesuarlar"),
       key: "6",
-      icon: <ApiOutlined className="text-info" />,
+      icon: <LuPackage style={menuIkonStyle} />,
     },
 
     {
       label: t("kapasiteBilgiler"),
       key: "10",
-      icon: <DatabaseOutlined className="text-info" />,
+      icon: <LuBoxes style={menuIkonStyle} />,
     },
 
     // {
@@ -97,13 +101,13 @@ const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
     {
       label: t("satinalmaKiralamaBilgiler"),
       key: "7",
-      icon: <CreditCardOutlined className="text-info" />,
+      icon: <LuShoppingCart style={menuIkonStyle} />,
     },
 
     {
       label: t("aracSatisBilgiler"),
       key: "12",
-      icon: <ShoppingCartOutlined className="text-info" />,
+      icon: <LuBanknote style={menuIkonStyle} />,
     },
   ];
 
@@ -160,13 +164,10 @@ const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
 
   return (
     <>
-      <Dropdown menu={menuProps}>
-        <Button className="detail-info">
-          <Space>
-            {t("detayBilgiler")}
-            <DownOutlined />
-          </Space>
-        </Button>
+      <Dropdown menu={menuProps} placement="bottomRight">
+        <DetayButonu icon={<LuChevronDown />} iconPosition="end">
+          {t("detayBilgiler")}
+        </DetayButonu>
       </Dropdown>
       {selectedItem && renderModal()}
     </>
@@ -176,6 +177,14 @@ const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
 DetailInfo.propTypes = {
   id: PropTypes.string,
   refreshVehicleData: PropTypes.func,
+  selectedRowsData: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+      aksId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+      plaka: PropTypes.string,
+      marka: PropTypes.string,
+    })
+  ),
 };
 
 export default DetailInfo;
