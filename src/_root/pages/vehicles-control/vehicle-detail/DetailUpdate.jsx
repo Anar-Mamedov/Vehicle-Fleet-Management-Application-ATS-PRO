@@ -2,9 +2,8 @@ import React, { useContext, useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { t } from "i18next";
 import dayjs from "dayjs";
-import { LoadingOutlined } from "@ant-design/icons";
 import { LuEllipsis, LuQrCode, LuRefreshCw, LuX } from "react-icons/lu";
-import { Button, ConfigProvider, Modal, Spin, Tabs, Alert } from "antd";
+import { Button, ConfigProvider, Modal, Tabs, Alert } from "antd";
 import PropTypes from "prop-types";
 import { PlakaContext } from "../../../../context/plakaSlice";
 import { GetVehicleByIdService, UpdateVehicleService } from "../../../../api/services/vehicles/vehicles/services";
@@ -703,23 +702,6 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
       maskClosable={false}
       destroyOnClose
     >
-      {loading && (
-        <div className="loading-spin">
-          <div className="loader">
-            <Spin
-              indicator={
-                <LoadingOutlined
-                  style={{
-                    fontSize: 100,
-                  }}
-                  spin
-                />
-              }
-            />
-          </div>
-        </div>
-      )}
-
       <FormProvider {...methods}>
         <KartSayfasi>
           <KartBasligi>
@@ -728,7 +710,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
               <BaslikButonu $ton="mor" icon={<LuQrCode />} onClick={() => setIsQrModalOpen(true)}>
                 {t("qrKod")}
               </BaslikButonu>
-              <BaslikButonu $ton="lacivert" icon={<LuRefreshCw />} onClick={onSubmit} disabled={isValid === "error"}>
+              <BaslikButonu $ton="lacivert" icon={<LuRefreshCw />} onClick={onSubmit} disabled={isValid === "error"} loading={loading}>
                 {t("guncelle")}
               </BaslikButonu>
               <BaslikButonu $ton="koyu" icon={<LuX />} onClick={handleCancel}>
