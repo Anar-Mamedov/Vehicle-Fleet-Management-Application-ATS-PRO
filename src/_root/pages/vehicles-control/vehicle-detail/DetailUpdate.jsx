@@ -3,14 +3,14 @@ import { FormProvider, useForm } from "react-hook-form";
 import { t } from "i18next";
 import dayjs from "dayjs";
 import { LoadingOutlined } from "@ant-design/icons";
-import { IoLocationSharp } from "react-icons/io5";
-import { PiClockCounterClockwiseBold } from "react-icons/pi";
-import { Button, message, Modal, Spin, Tabs, Typography, Alert } from "antd";
+import { LuEllipsis, LuQrCode, LuRefreshCw, LuX } from "react-icons/lu";
+import { Button, ConfigProvider, message, Modal, Spin, Tabs, Alert } from "antd";
 import PropTypes from "prop-types";
 import { PlakaContext } from "../../../../context/plakaSlice";
 import { GetVehicleByIdService, UpdateVehicleService } from "../../../../api/services/vehicles/vehicles/services";
 import { GetPhotosByRefGroupService } from "../../../../api/services/upload/services";
 import { CodeItemValidateService } from "../../../../api/services/code/services";
+import { toNullable, toNullableId } from "../../../../utils/formValueUtils";
 import AxiosInstance from "../../../../api/http";
 import Arsivle from "../vehicles/components/ContextMenu/components/Arsivle";
 import ArsivdenCikar from "../vehicles/components/ContextMenu/components/ArsivdenCikar";
@@ -18,7 +18,9 @@ import AktifYap from "../vehicles/components/ContextMenu/components/AktifYap";
 import PasifeAl from "../vehicles/components/ContextMenu/components/PasifeAl";
 import PersonalFields from "../../../components/form/personal-fields/PersonalFields";
 import TextInput from "../../../components/form/inputs/TextInput";
-import CodeControl from "../../../components/form/selects/CodeControl";
+import YanButonluInput from "../../../components/form/inputs/YanButonluInput";
+import SurucuInput from "../../../components/form/inputs/SurucuInput";
+import DatePickerSelectYear from "../../../components/form/inputs/DatePickerSelectYear";
 import Marka from "../../../components/form/selects/Marka";
 import Model from "../../../components/form/selects/Model";
 import MaterialType from "../../../components/form/selects/MaterialType";
@@ -26,16 +28,33 @@ import KmLog from "../../../components/table/KmLog";
 import GeneralInfo from "./tabs/GeneralInfo";
 import DetailInfo from "./detail-info/DetailInfo";
 import ProfilePhoto from "./tabs/ProfilePhoto";
-import SurucuInput from "../../../components/form/inputs/SurucuInput";
+import AracDurumSeridi from "./components/AracDurumSeridi";
 import AddSurucu from "./detail-info/modals/surucu/AddModalForInput";
 import AddLokasyon from "./detail-info/modals/lokasyon/AddModalForInput";
 import ResimUpload from "./Resim/ResimUpload";
 import DosyaUpload from "../../../components/Dosya/DosyaUpload";
 import DurumTarihcesi from "./DurumTarihce/DurumTarihcesi";
 import Textarea from "../../../components/form/inputs/Textarea";
-import KodIDSelectbox from "../../../components/form/selects/KodIDSelectbox";
+import KodIDSelectbox from "../../../components/KodIDSelectbox";
 import QRCodeGenerator from "../../../components/QRCodeGenerator";
-const { Text } = Typography;
+import AlanGrubu from "../vehicles/components/AracKarti/AlanGrubu";
+import AlanTemasi from "../vehicles/components/AracKarti/AlanTemasi";
+import FormAlani from "../vehicles/components/AracKarti/FormAlani";
+import KartBolumu from "../vehicles/components/AracKarti/KartBolumu";
+import SekmeEtiketi from "../vehicles/components/AracKarti/SekmeEtiketi";
+import { KART_PENCERESI_STILLERI, SEKME_TEMASI } from "../vehicles/components/AracKarti/aracKartiTemasi";
+import {
+  AlanEki,
+  BaslikButonlari,
+  BaslikButonu,
+  FotografKutusu,
+  FotografSutunu,
+  KartBasligi,
+  KartBaslikMetni,
+  KartSayfasi,
+  UstKart,
+  UstKartIzgarasi,
+} from "../vehicles/components/AracKarti/AracKartiStilleri";
 
 const ALWAYS_REQUIRED_FIELDS = ["plaka", "aracTip", "lokasyon", "marka", "model", "yakitTip"];
 
@@ -43,7 +62,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
   const { setPlaka, setAracId, setPrintData } = useContext(PlakaContext);
   const [profile, setProfile] = useState([]);
   const [urls, setUrls] = useState([]);
-  const [dataSource, setDataSource] = useState([]);
+  const [dataSource, setDataSource] = useState({});
   const [data, setData] = useState({
     aktif: false,
     lokasyon: "",
@@ -74,7 +93,6 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
   const [photoCount, setPhotoCount] = useState(0);
   const [fileCount, setFileCount] = useState(0);
 
-  const [durumIcon, setDurumIcon] = useState(null);
   const [durumNeden, setDurumNeden] = useState(null);
   const [durumTarihceModal, setDurumTarihceModal] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -253,10 +271,10 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
           // Update only specific form fields
           setGuncelKmTarih(res.data.sonKmGuncellemeTarih);
           setValue("guncelKm", res.data.guncelKm);
-          setValue("surucuId", res.data.surucuId || null);
-          setValue("surucu", res.data.surucu);
-          setValue("lokasyonId", res.data.lokasyonId || null);
-          setValue("lokasyon", res.data.lokasyon);
+          setValue("surucuId", toNullableId(res.data.surucuId));
+          setValue("surucu", toNullable(res.data.surucu));
+          setValue("lokasyonId", toNullableId(res.data.lokasyonId));
+          setValue("lokasyon", toNullable(res.data.lokasyon));
         })
         .finally(() => {
           setLoading(false);
@@ -297,43 +315,43 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
         setAracId(res?.data.aracId);
         setGuncelKmTarih(res?.data.sonKmGuncellemeTarih);
         setValue("guncelKm", res?.data.guncelKm);
-        setValue("aracTipID", res?.data.aracTipId ? res?.data.aracTipId : null);
-        setValue("aracTip", res?.data.aracTip);
-        setValue("bagliAracId", res?.data.bagliAracId);
-        setValue("bagliArac", res?.data.bagliAracPlaka);
+        setValue("aracTipID", toNullableId(res?.data.aracTipId));
+        setValue("aracTip", toNullable(res?.data.aracTip));
+        setValue("bagliAracId", toNullableId(res?.data.bagliAracId));
+        setValue("bagliArac", toNullable(res?.data.bagliAracPlaka));
         setValue("hgsNo", res?.data.hgsNo);
-        setValue("mulkiyetID", res?.data.aracMulkiyetKodId ? res?.data.aracMulkiyetKodId : null);
-        setValue("mulkiyet", res?.data.aracMulkiyet ? res?.data.aracMulkiyet : null);
-        setValue("aracCinsiID", res?.data.aracCinsiKodId ?? res?.data.aracCinsi);
-        setValue("aracCinsi", res?.data.aracCinsi);
-        setValue("markaId", res?.data.markaId ? res?.data.markaId : null);
-        setValue("marka", res?.data.marka);
-        setValue("model", res?.data.model);
-        setValue("modelId", res?.data.modelId ? res?.data.modelId : null);
-        setValue("surucuId", res?.data.surucuId ? res?.data.surucuId : null);
-        setValue("surucu", res?.data.surucu);
-        setValue("kullanimAmaciID", res?.data.kullanimAmaciKodId);
-        setValue("kullanimAmaci", res?.data.kullanimAmaci);
-        setValue("yedekAnahtarID", res?.data.yedekAnahtarKodId);
-        setValue("yedekAnahtar", res?.data.yedekAnahtar);
+        setValue("mulkiyetID", toNullableId(res?.data.aracMulkiyetKodId));
+        setValue("mulkiyet", toNullable(res?.data.aracMulkiyet));
+        setValue("aracCinsiID", toNullableId(res?.data.aracCinsiKodId ?? res?.data.aracCinsi));
+        setValue("aracCinsi", toNullable(res?.data.aracCinsi));
+        setValue("markaId", toNullableId(res?.data.markaId));
+        setValue("marka", toNullable(res?.data.marka));
+        setValue("model", toNullable(res?.data.model));
+        setValue("modelId", toNullableId(res?.data.modelId));
+        setValue("surucuId", toNullableId(res?.data.surucuId));
+        setValue("surucu", toNullable(res?.data.surucu));
+        setValue("kullanimAmaciID", toNullableId(res?.data.kullanimAmaciKodId));
+        setValue("kullanimAmaci", toNullable(res?.data.kullanimAmaci));
+        setValue("yedekAnahtarID", toNullableId(res?.data.yedekAnahtarKodId));
+        setValue("yedekAnahtar", toNullable(res?.data.yedekAnahtar));
         setValue("anahtarKodu", res?.data.anahtarKodu);
-        setValue("lokasyonId", res?.data.lokasyonId ? res?.data.lokasyonId : null);
-        setValue("lokasyon", res?.data.lokasyon);
-        setValue("yakitTipId", res?.data.yakitTipId ? res?.data.yakitTipId : null);
-        setValue("yakitTip", res?.data.yakitTip);
-        setValue("renkID", res?.data.aracRenkId ? res?.data.aracRenkId : null);
-        setValue("renk", res?.data.renk);
+        setValue("lokasyonId", toNullableId(res?.data.lokasyonId));
+        setValue("lokasyon", toNullable(res?.data.lokasyon));
+        setValue("yakitTipId", toNullableId(res?.data.yakitTipId));
+        setValue("yakitTip", toNullable(res?.data.yakitTip));
+        setValue("renkID", toNullableId(res?.data.aracRenkId));
+        setValue("renk", toNullable(res?.data.renk));
         setValue("yil", res?.data.yil ? dayjs().year(res?.data.yil) : null);
-        setValue("vitesTipiID", res.data.vitesTipiKodId);
-        setValue("vitesTipi", res.data.vitesTipi);
+        setValue("vitesTipiID", toNullableId(res.data.vitesTipiKodId));
+        setValue("vitesTipi", toNullable(res.data.vitesTipi));
         setValue("aciklama", res?.data.aciklama);
-        setValue("aracGrubuID", res?.data.aracGrubuId ? res?.data.aracGrubuId : null);
-        setValue("aracGrubu", res?.data.grup);
-        setValue("departmanID", res?.data.departmanId ? res?.data.departmanId : null);
-        setValue("departman", res?.data.departman);
+        setValue("aracGrubuID", toNullableId(res?.data.aracGrubuId));
+        setValue("aracGrubu", toNullable(res?.data.grup));
+        setValue("departmanID", toNullableId(res?.data.departmanId));
+        setValue("departman", toNullable(res?.data.departman));
         setValue("havuzGrup", res?.data.havuzGrup);
-        setValue("durumID", res?.data.durumKodId ? res?.data.durumKodId : null);
-        setValue("durum", res?.data.durum);
+        setValue("durumID", toNullableId(res?.data.durumKodId));
+        setValue("durum", toNullable(res?.data.durum));
         setValue("gpsId", res?.data.gpsId);
         setValue("utts", res?.data.utts);
         setValue("muayeneTarih", res?.data.muayeneTarih ? dayjs(res?.data.muayeneTarih) : null);
@@ -496,37 +514,46 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
   const items = [
     {
       key: "1",
-      label: t("genelBilgiler"),
+      label: <SekmeEtiketi label={t("genelBilgiler")} />,
       children: <GeneralInfo mandatoryFields={mandatoryFields} />,
     },
     {
       key: "5",
-      label: t("aciklama"),
+      label: <SekmeEtiketi label={t("aciklama")} />,
       children: (
-        <div className="col-span-12">
-          <div className="border p-10 mt-10">
-            <div className="flex flex-col gap-1">
-              <label>{t("aciklama")}</label>
-              <Textarea name="aciklama" />
-            </div>
-          </div>
-        </div>
+        <KartBolumu>
+          <AlanTemasi>
+            <Textarea name="aciklama" />
+          </AlanTemasi>
+        </KartBolumu>
       ),
     },
     {
       key: "2",
-      label: t("ozelAlanlar"),
-      children: <PersonalFields personalProps={personalProps} />,
+      label: <SekmeEtiketi label={t("ozelAlanlar")} />,
+      children: (
+        <KartBolumu>
+          <PersonalFields personalProps={personalProps} />
+        </KartBolumu>
+      ),
     },
     {
       key: "3",
-      label: `[${photoCount}] ${t("resimler")}`,
-      children: <ResimUpload selectedRowID={selectedId} setPhotoUploaded={setPhotoUploaded} setPhotoCount={setPhotoCount} />,
+      label: <SekmeEtiketi label={t("resimler")} count={photoCount} />,
+      children: (
+        <KartBolumu>
+          <ResimUpload selectedRowID={selectedId} setPhotoUploaded={setPhotoUploaded} setPhotoCount={setPhotoCount} />
+        </KartBolumu>
+      ),
     },
     {
       key: "4",
-      label: `[${fileCount}] ${t("ekliBelgeler")}`,
-      children: <DosyaUpload selectedRowID={selectedId} setDosyaUploaded={setDosyaUploaded} setFileCount={setFileCount} refGroup="Arac" />,
+      label: <SekmeEtiketi label={t("ekliBelgeler")} count={fileCount} />,
+      children: (
+        <KartBolumu>
+          <DosyaUpload selectedRowID={selectedId} setDosyaUploaded={setDosyaUploaded} setFileCount={setFileCount} refGroup="Arac" />
+        </KartBolumu>
+      ),
     },
   ];
 
@@ -570,38 +597,6 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
     setActiveKey("1");
     methods.reset(defaultValues);
   };
-
-  useEffect(() => {
-    if (dataSource.ikame) {
-      setDurumIcon(
-        <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-          <div style={{ backgroundColor: "#1890ff", width: "10px", height: "10px", borderRadius: "50%" }}></div>
-          {t("ikameAraclar")}
-        </div>
-      ); // 0) record.ikame true => blue ikamede
-    } else if (dataSource.arsiv) {
-      setDurumIcon(
-        <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-          <div style={{ backgroundColor: "red", width: "10px", height: "10px", borderRadius: "50%" }}></div>
-          {t("arsiv")}
-        </div>
-      ); // 1) record.arsiv true => gri arşiv
-    } else if (dataSource.aktif) {
-      setDurumIcon(
-        <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-          <div style={{ backgroundColor: "#00aa00", width: "10px", height: "10px", borderRadius: "50%" }}></div>
-          {t("aktif")}
-        </div>
-      ); // 2) record.arsiv false, record.aktif true => yeşil aktif
-    } else {
-      setDurumIcon(
-        <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-          <div style={{ backgroundColor: "#ffcc00", width: "10px", height: "10px", borderRadius: "50%" }}></div>
-          {t("pasif")}
-        </div>
-      ); // 3) record.arsiv false, record.aktif false => sarı passif
-    }
-  }, [dataSource]);
 
   useEffect(() => {
     if (dataSource.arsiv == true) {
@@ -689,8 +684,27 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
     setDurumTarihceModal(true);
   };
 
+  // Plaka benzersizlik kontrolü: kayıtlıysa kırmızı, boştaysa yeşil kenarlık; değişmediyse kartın kendi kenarlığı
+  let plakaStyle;
+  if (isValid === "error") {
+    plakaStyle = { borderColor: "#dc3545" };
+  } else if (isValid === "success") {
+    plakaStyle = { borderColor: "#23b545" };
+  }
+
   return (
-    <Modal title={t("aracDetayKarti")} open={isOpen} onCancel={handleCancel} footer={null} width="90%" style={{ top: 20 }} maskClosable={false} destroyOnClose>
+    <Modal
+      title={null}
+      closable={false}
+      open={isOpen}
+      onCancel={handleCancel}
+      footer={null}
+      width="90%"
+      style={{ top: 20, maxWidth: 1400 }}
+      styles={KART_PENCERESI_STILLERI}
+      maskClosable={false}
+      destroyOnClose
+    >
       {loading && (
         <div className="loading-spin">
           <div className="loader">
@@ -709,165 +723,112 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
       )}
 
       <FormProvider {...methods}>
-        <div className="content">
-          <div className="grid">
-            <div className="col-span-3">
-              <div style={{ minHeight: "190px" }}>
-                <ProfilePhoto setImages={setProfile} urls={urls} imageUrls={imageUrls} loadingImages={loadingImages} />
-              </div>
-              <div className="flex gap-1 justify-between mt-10">
-                {/* <Popover content={statusPopoverContent} trigger="click" open={popoverVisible} onOpenChange={handlePopoverVisibleChange}> */}
-                <div className="flex gap-1 align-center" style={{ cursor: "pointer" }} onClick={handleDurumTarihceModal}>
-                  <span>{durumIcon}</span>
-                </div>
-                {/* </Popover> */}
-                <div className="flex gap-1 align-center" style={{ cursor: "pointer" }} onClick={() => handleLokasyonPlusClick()}>
-                  <span>
-                    <IoLocationSharp style={{ color: "red" }} />
-                  </span>
-                  <span>{watch("lokasyon")}</span>
-                </div>
-                <div style={{ cursor: "pointer" }} onClick={() => setKmHistryModal(true)} className="flex gap-1 align-center">
-                  <span>
-                    <PiClockCounterClockwiseBold style={{ color: "grey" }} />
-                  </span>
-                  <span>{data.guncelKm}</span>
-                </div>
-              </div>
-            </div>
-            <div className="col-span-9">
-              <div className="grid p-10 gap-1">
-                <div className="col-span-12 flex gap-1 justify-end mb-10 mobile-wrap" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div>{durumNeden}</div>
-                  <div className="mobile-wrap" style={{ display: "flex", gap: "10px" }}>
-                    <Button className="btn btn-min" style={{ backgroundColor: "#8a2be2", borderColor: "#8a2be2", color: "white" }} onClick={() => setIsQrModalOpen(true)}>
-                      {t("qrKod")}
-                    </Button>
-                    <Button className="btn btn-min primary-btn" onClick={onSubmit} disabled={isValid === "error"}>
-                      {t("guncelle")}
-                    </Button>
-                    <Button className="btn btn-min cancel-btn" onClick={handleCancel}>
-                      {t("kapat")}
-                    </Button>
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="plaka">
-                      {t("plaka")} {isRequired("plaka") && <span className="text-danger">*</span>}
-                    </label>
-                    <TextInput
-                      name="plaka"
-                      required={isRequired("plaka")}
-                      style={{ borderColor: isValid === "error" ? "#dc3545" : isValid === "success" ? "#23b545" : "#d9d9d9" }}
-                    />
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="flex flex-col gap-1">
-                    <label>
-                      {t("aracTip")} {isRequired("aracTip") && <span className="text-danger">*</span>}
-                    </label>
-                    {/* <CodeControl name="aracTip" codeName="aracTipId" id={100} required={true} /> */}
-                    <KodIDSelectbox name1="aracTip" kodID={100} isRequired={isRequired("aracTip")} />
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="grid gap-1">
-                    <div className="col-span-10">
-                      <div className="flex flex-col gap-1">
-                        <label className="flex gap-2">
-                          <span>
-                            {t("guncelKm")} {isRequired("guncelKm") && <span className="text-danger">*</span>}
-                          </span>
-                          <span className="text-info">{guncelKmTarih ? `[ ${dayjs(guncelKmTarih).format("DD.MM.YYYY")} ]` : null}</span>
-                        </label>
-                        <TextInput name="guncelKm" readonly={true} required={isRequired("guncelKm")} />
-                      </div>
-                    </div>
-                    <div className="col-span-2 self-end">
-                      <Button className="w-full" style={{ padding: "4px 0" }} onClick={() => setKmHistryModal(true)}>
-                        ...
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="lokasyonId">
-                      {t("lokasyon")} {isRequired("lokasyon") && <span className="text-danger">*</span>}
-                    </label>
-                    <SurucuInput name="lokasyon" readonly={true} required={isRequired("lokasyon")} onPlusClick={handleLokasyonPlusClick} />
-                    <AddLokasyon
-                      isModalOpen={isLokasyonModalOpen}
-                      setIsModalOpen={setIsLokasyonModalOpen}
-                      setStatus={setStatus}
-                      lokasyon={watch("lokasyon")}
-                      lokasyonId={watch("lokasyonId")}
-                      guncelKm={guncelKm}
-                      onYeniLokasyonUpdated={handleLokasyonUpdated}
-                    />
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="markaId">
-                      {t("marka")} {isRequired("marka") && <span className="text-danger">*</span>}
-                    </label>
-                    <Marka required={isRequired("marka")} />
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="modelId">
-                      {t("model")} {isRequired("model") && <span className="text-danger">*</span>}
-                    </label>
-                    <Model required={isRequired("model")} />
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="surucuId">
-                      {t("surucu")} {isRequired("surucu") && <span className="text-danger">*</span>}
-                    </label>
-                    <SurucuInput name="surucu" readonly={true} required={isRequired("surucu")} onPlusClick={handlePlusClick} />
-                    <AddSurucu
-                      isModalOpen={isModalOpen}
-                      setIsModalOpen={setIsModalOpen}
-                      setStatus={setStatus}
-                      surucu={surucuValue}
-                      surucuId={surucuIdValue}
-                      guncelKm={guncelKm}
-                      onSurucuTeslimUpdated={handleSurucuTeslimUpdated}
-                    />
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="yakitTipId">
-                      {t("yakitTip")} {isRequired("yakitTip") && <span className="text-danger">*</span>}
-                    </label>
-                    <MaterialType name="yakitTip" codeName="yakitTipId" type="YAKIT" required={isRequired("yakitTip")} />
-                  </div>
-                </div>
-                <div className="col-span-4">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="aracRenkId">
-                      {t("renk")} {isRequired("aracRenk") && <span className="text-danger">*</span>}
-                    </label>
-                    {/* <CodeControl name="renk" codeName="aracRenkId" id={111} /> */}
-                    <KodIDSelectbox name1="renk" kodID={111} isRequired={isRequired("aracRenk")} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <KartSayfasi>
+          <KartBasligi>
+            <KartBaslikMetni>{t("aracKarti")}</KartBaslikMetni>
+            <BaslikButonlari>
+              <BaslikButonu $ton="mor" icon={<LuQrCode />} onClick={() => setIsQrModalOpen(true)}>
+                {t("qrKod")}
+              </BaslikButonu>
+              <BaslikButonu $ton="lacivert" icon={<LuRefreshCw />} onClick={onSubmit} disabled={isValid === "error"}>
+                {t("guncelle")}
+              </BaslikButonu>
+              <BaslikButonu $ton="koyu" icon={<LuX />} onClick={handleCancel}>
+                {t("kapat")}
+              </BaslikButonu>
+            </BaslikButonlari>
+          </KartBasligi>
 
-        <div className="content relative">
-          <DetailInfo id={String(selectedId)} refreshVehicleData={refreshVehicleData} selectedRowsData={selectedRows1} />
-          <Tabs activeKey={activeKey} onChange={setActiveKey} items={items} />
-        </div>
+          {durumNeden}
+
+          <UstKart>
+            <UstKartIzgarasi>
+              <FotografSutunu>
+                <FotografKutusu>
+                  <ProfilePhoto setImages={setProfile} urls={urls} imageUrls={imageUrls} loadingImages={loadingImages} />
+                </FotografKutusu>
+                <AracDurumSeridi
+                  arac={dataSource}
+                  lokasyon={watch("lokasyon")}
+                  guncelKm={data.guncelKm}
+                  onDurumClick={handleDurumTarihceModal}
+                  onLokasyonClick={handleLokasyonPlusClick}
+                  onKmClick={() => setKmHistryModal(true)}
+                />
+              </FotografSutunu>
+
+              <AlanGrubu sutun={3}>
+                <FormAlani label={t("plaka")} required={isRequired("plaka")}>
+                  <TextInput name="plaka" required={isRequired("plaka")} style={plakaStyle} />
+                </FormAlani>
+                <FormAlani label={t("aracTip")} required={isRequired("aracTip")}>
+                  <KodIDSelectbox name1="aracTip" kodID={100} isRequired={isRequired("aracTip")} />
+                </FormAlani>
+                <FormAlani
+                  label={t("guncelKm")}
+                  required={isRequired("guncelKm")}
+                  extra={guncelKmTarih ? <AlanEki>[{dayjs(guncelKmTarih).format("DD.MM.YYYY")}]</AlanEki> : null}
+                >
+                  <YanButonluInput
+                    name="guncelKm"
+                    required={isRequired("guncelKm")}
+                    buttonIcon={<LuEllipsis />}
+                    buttonLabel={t("kilometreGuncellemeGecmisi")}
+                    onButtonClick={() => setKmHistryModal(true)}
+                  />
+                </FormAlani>
+                <FormAlani label={t("lokasyon")} required={isRequired("lokasyon")}>
+                  <SurucuInput name="lokasyon" readonly={true} required={isRequired("lokasyon")} onPlusClick={handleLokasyonPlusClick} />
+                </FormAlani>
+                <FormAlani label={t("marka")} required={isRequired("marka")}>
+                  <Marka required={isRequired("marka")} />
+                </FormAlani>
+                <FormAlani label={t("model")} required={isRequired("model")}>
+                  <Model required={isRequired("model")} />
+                </FormAlani>
+                <FormAlani label={t("surucu")} required={isRequired("surucu")}>
+                  <SurucuInput name="surucu" readonly={true} required={isRequired("surucu")} onPlusClick={handlePlusClick} />
+                </FormAlani>
+                <FormAlani label={t("yakitTip")} required={isRequired("yakitTip")}>
+                  <MaterialType name="yakitTip" codeName="yakitTipId" type="YAKIT" required={isRequired("yakitTip")} />
+                </FormAlani>
+                <FormAlani label={t("modelYili")} required={isRequired("yil")}>
+                  <DatePickerSelectYear name="yil" required={isRequired("yil")} />
+                </FormAlani>
+              </AlanGrubu>
+            </UstKartIzgarasi>
+          </UstKart>
+
+          <ConfigProvider theme={SEKME_TEMASI}>
+            <Tabs
+              activeKey={activeKey}
+              onChange={setActiveKey}
+              items={items}
+              tabBarExtraContent={{
+                right: <DetailInfo id={String(selectedId)} refreshVehicleData={refreshVehicleData} selectedRowsData={selectedRows1} />,
+              }}
+            />
+          </ConfigProvider>
+        </KartSayfasi>
+
+        <AddLokasyon
+          isModalOpen={isLokasyonModalOpen}
+          setIsModalOpen={setIsLokasyonModalOpen}
+          setStatus={setStatus}
+          lokasyon={watch("lokasyon")}
+          lokasyonId={watch("lokasyonId")}
+          guncelKm={guncelKm}
+          onYeniLokasyonUpdated={handleLokasyonUpdated}
+        />
+        <AddSurucu
+          isModalOpen={isModalOpen}
+          setIsModalOpen={setIsModalOpen}
+          setStatus={setStatus}
+          surucu={surucuValue}
+          surucuId={surucuIdValue}
+          guncelKm={guncelKm}
+          onSurucuTeslimUpdated={handleSurucuTeslimUpdated}
+        />
       </FormProvider>
 
       <Modal
