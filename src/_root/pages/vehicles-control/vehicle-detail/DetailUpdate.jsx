@@ -705,7 +705,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
       <FormProvider {...methods}>
         <KartSayfasi>
           <KartBasligi>
-            <KartBaslikMetni>{t("aracKarti")}</KartBaslikMetni>
+            <KartBaslikMetni>{t("aracDetayBilgileri")}</KartBaslikMetni>
             <BaslikButonlari>
               <BaslikButonu $ton="mor" icon={<LuQrCode />} onClick={() => setIsQrModalOpen(true)}>
                 {t("qrKod")}
