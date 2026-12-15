@@ -7,9 +7,10 @@ import SelectInput from "../../../../components/form/selects/SelectInput";
 import TuketimBarGrafigi from "./TuketimBarGrafigi";
 import YakitAnalizKarti from "./YakitAnalizKarti";
 import { getGostergeSecenekleri, getYilSecenekleri } from "../utils/grafikSecenekleri";
-import { BIRIM, FORM_ALANLARI, colors } from "../utils/constants";
+import { FORM_ALANLARI, colors } from "../utils/constants";
 import { formatMonthShortName, formatMonthYearLabel, formatNumber } from "../utils/formatters";
 import { aylikRows } from "../utils/exportMappers";
+import { miktarBasligi } from "../utils/kolonBasliklari";
 import { downloadRowsAsXlsx } from "../../OperasyonAnalizi/utils/exporters";
 
 // type=7: seçilen yılın 1-12. ayları için toplam miktar ve tutar (verisi olmayan ay 0 döner)
@@ -34,7 +35,7 @@ export default function AylikYakitTuketimleri({ rows, loading, modalSubtitle }) 
 
   const tabloKolonlari = [
     { title: t("donem"), dataIndex: "ay", key: "ay", render: (value) => formatMonthYearLabel(yil, value) },
-    { title: `${t("miktar")} (${BIRIM.litre})`, dataIndex: "toplamMiktar", key: "toplamMiktar", align: "right", render: (value) => formatNumber(value) },
+    { title: miktarBasligi(), dataIndex: "toplamMiktar", key: "toplamMiktar", align: "right", render: (value) => formatNumber(value) },
     { title: t("tutar"), dataIndex: "toplamTutar", key: "toplamTutar", align: "right", render: (value) => formatNumber(value) },
   ];
 

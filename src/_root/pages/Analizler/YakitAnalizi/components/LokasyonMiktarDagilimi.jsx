@@ -5,7 +5,8 @@ import PropTypes from "prop-types";
 import { t } from "i18next";
 import YakitAnalizKarti from "./YakitAnalizKarti";
 import { BIRIM, LOKASYON_DAGILIM_PREVIEW_COUNT, colors, digerLokasyonRengi, lokasyonRenkleri } from "../utils/constants";
-import { formatShare, formatWithUnit, safeText, sumWithInputPrecision } from "../utils/formatters";
+import { formatNumber, formatShare, formatWithUnit, safeText, sumWithInputPrecision } from "../utils/formatters";
+import { miktarBasligi } from "../utils/kolonBasliklari";
 import { lokasyonDagilimRows } from "../utils/exportMappers";
 import { downloadRowsAsXlsx } from "../../OperasyonAnalizi/utils/exporters";
 
@@ -90,7 +91,7 @@ export default function LokasyonMiktarDagilimi({ rows, loading, modalSubtitle })
 
   const tabloKolonlari = [
     { title: t("lokasyon"), dataIndex: "lokasyon", key: "lokasyon", ellipsis: true },
-    { title: `${t("miktar")} (${BIRIM.litre})`, dataIndex: "toplamMiktar", key: "toplamMiktar", width: 160, align: "right", render: (value) => formatWithUnit(value, BIRIM.litre) },
+    { title: miktarBasligi(), dataIndex: "toplamMiktar", key: "toplamMiktar", width: 160, align: "right", render: (value) => formatNumber(value) },
     { title: t("oran"), key: "oran", width: 110, align: "right", render: (_, record) => formatShare(record.toplamMiktar, toplam) },
   ];
 

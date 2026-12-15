@@ -1,12 +1,8 @@
 import { t } from "i18next";
-import { BIRIM } from "./constants";
 import { formatAbsolutePercent, formatMonthYearLabel, safeText } from "./formatters";
+import { buDonemBasligi, mesafeBasligi, miktarBasligi, oncekiDonemBasligi, ortalamaTuketimBasligi, yakitBasligi } from "./kolonBasliklari";
 
-// Excel başlıkları ekrandaki kolon başlıklarıyla aynı olsun diye tek yerde tutulur
-const miktarBasligi = () => `${t("miktar")} (${BIRIM.litre})`;
-const yakitBasligi = () => `${t("yakit")} (${BIRIM.litre})`;
-const mesafeBasligi = () => `${t("mesafe")} (${BIRIM.km})`;
-const ortalamaTuketimBasligi = () => `${t("ortTuketim")} (${BIRIM.ortalamaTuketim})`;
+// Excel kolonları ekrandaki tablolarla aynı sırada ve aynı başlıklarla yazılır
 
 // Değişim yüzdesi işaretiyle yazılır; Excel'de ok yerine eksi işareti düşüşü gösterir
 const formatSignedPercent = (value) => (Number(value) < 0 ? `-${formatAbsolutePercent(value)}` : formatAbsolutePercent(value));
@@ -58,8 +54,8 @@ export const aracKarsilastirmaRows = (rows = []) =>
 export const tuketimDegisimRows = (rows = []) =>
   rows.map((item) => ({
     [t("plaka")]: safeText(item.plaka),
-    [`${t("oncekiDonem")} (${BIRIM.ortalamaTuketim})`]: item.oncekiOrtalamaTuketim,
-    [`${t("buDonem")} (${BIRIM.ortalamaTuketim})`]: item.ortalamaTuketim,
+    [oncekiDonemBasligi()]: item.oncekiOrtalamaTuketim,
+    [buDonemBasligi()]: item.ortalamaTuketim,
     [t("degisimYuzdesi")]: formatSignedPercent(item.degisimYuzdesi),
     [t("durum")]: safeText(item.durum),
   }));
@@ -68,8 +64,8 @@ export const surucuVerimlilikRows = (rows = []) =>
   rows.map((item) => ({
     [t("surucu")]: safeText(item.surucu),
     [mesafeBasligi()]: item.toplamMesafe,
-    [ortalamaTuketimBasligi()]: item.ortalamaTuketim,
-    [`${t("oncekiDonem")} (${BIRIM.ortalamaTuketim})`]: item.oncekiOrtalamaTuketim,
+    [oncekiDonemBasligi()]: item.oncekiOrtalamaTuketim,
+    [buDonemBasligi()]: item.ortalamaTuketim,
     [t("degisimYuzdesi")]: formatSignedPercent(item.degisimYuzdesi),
     [t("durum")]: safeText(item.durum),
   }));
