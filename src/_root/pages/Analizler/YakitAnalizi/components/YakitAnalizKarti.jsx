@@ -10,9 +10,11 @@ const { Text } = Typography;
 
 // Büyüt penceresinin gövdesi ile içindeki tablo gövdesi birlikte hesaplanır (RULES.md 14).
 // 170px: modal üst boşluğu (20) + iki satırlı başlık (62) + içerik dolgusu (40) + alt boşluk (48).
-// Aradaki 110px: tablo başlığı, yatay kaydırma çubuğu ve arama/sayfalama satırı. Biri değişirse ikisi birlikte güncellenir.
+// Tablo gövdesine kalan: pencere gövdesinden üstteki arama satırı (44), tablo başlığı ve alttaki toplam/sayfalama
+// satırı (44) düşülür, 2px pay bırakılır. Başlık tek satırda 36px, grup başlıklı tablolarda iki satırda 71px tutar.
+// Yatay kaydırma çubuğu tablo gövdesinin içinde kaldığı için ayrıca düşülmez. Biri değişirse hepsi birlikte güncellenir.
 export const EXPANDED_MODAL_BODY_HEIGHT = "calc(100vh - 170px)";
-export const EXPANDED_TABLE_SCROLL_Y = "calc(100vh - 280px)";
+export const getExpandedTableScrollY = (baslikSatiriSayisi) => (baslikSatiriSayisi > 1 ? "calc(100vh - 331px)" : "calc(100vh - 296px)");
 
 const FIXED_BODY_STYLE = { height: EXPANDED_MODAL_BODY_HEIGHT, overflow: "hidden" };
 const SCROLLABLE_BODY_STYLE = { maxHeight: EXPANDED_MODAL_BODY_HEIGHT, overflow: "auto" };

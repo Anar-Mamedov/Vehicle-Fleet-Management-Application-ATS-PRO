@@ -1,27 +1,38 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Input, Pagination, Spin, Table } from "antd";
+import { Input, Pagination, Spin, Table, Typography } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import PropTypes from "prop-types";
 import { t } from "i18next";
-import YakitAnalizKarti, { EXPANDED_TABLE_SCROLL_Y } from "./YakitAnalizKarti";
+import YakitAnalizKarti, { getExpandedTableScrollY } from "./YakitAnalizKarti";
 import PageSizeSelect, { getStoredPageSize } from "../../../../components/table/PageSizeSelect";
 import { CARD_PREVIEW_ROW_COUNT, CARD_REQUEST_PAGE_SIZE, EXPANDED_PAGE_SIZE_STORAGE_KEY } from "../utils/constants";
+import { formatNumber } from "../utils/formatters";
 import { fetchAllTableRows, fetchTablePage, getPageCursor } from "../utils/requests";
 import { downloadRowsAsXlsx } from "../../OperasyonAnalizi/utils/exporters";
 import { showApiHataMesaji } from "../../../../../utils/apiMesajlari";
 
+const { Text } = Typography;
+
 const tableShape = {
   type: PropTypes.number.isRequired,
   requestBody: PropTypes.object.isRequired,
+  // Her kolon (grup başlıklarında alt kolonlar) genişlik taşır: Büyüt penceresinde fazla alan kolonlara oranla dağılır,
+  // dar alanda tablo yatay kayar
   columns: PropTypes.arrayOf(PropTypes.object).isRequired,
-  // Kolon genişliklerinin toplamı; dar alanda tablo yatay kayar
-  scrollX: PropTypes.number.isRequired,
 };
 
-// Büyüt penceresi: sunucu sayfalaması (setPointId/diff), arama ve sayfa boyutu.
+const kolonGenisligi = (kolon) => (kolon.children ? kolon.children.reduce((toplam, altKolon) => toplam + kolonGenisligi(altKolon), 0) : kolon.width);
+
+// Kartta kolonlar içeriğe göre genişler, tablo kartı doldurur; sığmazsa yatay kayar.
+// Sabit genişlik ve "..." kısaltması yalnız Büyüt penceresinde (sabit başlıklı tablo) gerekir.
+const kartKolonu = (kolon) => ({ ...kolon, width: undefined, ellipsis: false, ...(kolon.children ? { children: kolon.children.map(kartKolonu) } : {}) });
+
+// Büyüt penceresi: üstte arama, altta toplam kayıt ile sunucu sayfalaması (setPointId/diff) ve sayfa boyutu.
 // Kartın ilk isteği tüm kayıtları getirdiyse (recordCount <= 10) pencere yeni istek atmadan o satırları kullanır.
-function GenisSayfaliTablo({ type, requestBody, columns, scrollX, initialRows, initialTotal, aramaPlaceholder, onParameterChange }) {
+function GenisSayfaliTablo({ type, requestBody, columns, initialRows, initialTotal, aramaPlaceholder, onParameterChange }) {
   const tumKayitlarHazir = initialTotal <= initialRows.length;
+  const scrollX = columns.reduce((toplam, kolon) => toplam + kolonGenisligi(kolon), 0);
+  const scrollY = getExpandedTableScrollY(columns.some((kolon) => kolon.children) ? 2 : 1);
   const [rows, setRows] = useState(tumKayitlarHazir ? initialRows : []);
   const [total, setTotal] = useState(tumKayitlarHazir ? initialTotal : 0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -85,33 +96,35 @@ function GenisSayfaliTablo({ type, requestBody, columns, scrollX, initialRows, i
     loadFirstPage(pageSize, nextParameter);
   };
 
+  // Pencere gövdesi sabit yükseklikte; az kayıtta da toplam/sayfalama satırı pencerenin altında kalır
   return (
-    <>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <Input
+        allowClear
+        prefix={<SearchOutlined />}
+        placeholder={aramaPlaceholder}
+        value={aramaMetni}
+        onChange={(event) => {
+          setAramaMetni(event.target.value);
+          // Temizleme (x) düğmesi aramayı hemen kaldırır
+          if (event.type === "click" && !event.target.value && parameter) {
+            handleSearch("");
+          }
+        }}
+        onPressEnter={() => handleSearch(aramaMetni)}
+        style={{ width: 280, marginBottom: 12 }}
+      />
       <Spin spinning={loading}>
-        <Table columns={columns} dataSource={rows} rowKey="siraNo" size="small" pagination={false} locale={{ emptyText: t("veriYok") }} scroll={{ y: EXPANDED_TABLE_SCROLL_Y, x: scrollX }} />
+        <Table columns={columns} dataSource={rows} rowKey="siraNo" size="small" pagination={false} locale={{ emptyText: t("veriYok") }} scroll={{ y: scrollY, x: scrollX }} />
       </Spin>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 15, marginTop: 12, flexWrap: "wrap" }}>
-        <Input
-          allowClear
-          prefix={<SearchOutlined />}
-          placeholder={aramaPlaceholder}
-          value={aramaMetni}
-          onChange={(event) => {
-            setAramaMetni(event.target.value);
-            // Temizleme (x) düğmesi aramayı hemen kaldırır
-            if (event.type === "click" && !event.target.value && parameter) {
-              handleSearch("");
-            }
-          }}
-          onPressEnter={() => handleSearch(aramaMetni)}
-          style={{ width: 260 }}
-        />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 15, marginTop: "auto", paddingTop: 12, flexWrap: "wrap" }}>
+        <Text type="secondary">{`${t("toplam")}: ${formatNumber(total)} | ${t("goruntulenen")}: ${formatNumber(rows.length)}`}</Text>
         <div style={{ display: "flex", alignItems: "center", gap: 15 }}>
           <Pagination simple={{ readOnly: true }} current={currentPage} total={total} pageSize={pageSize} onChange={handlePageChange} showSizeChanger={false} />
           <PageSizeSelect value={pageSize} onChange={handlePageSizeChange} />
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -125,7 +138,7 @@ GenisSayfaliTablo.propTypes = {
 
 // Tip 9-12 tablo kartları: ilk istek setPointId=0&diff=0&pageSize=10; kartta tasarımdaki gibi ilk 5 kayıt görünür.
 // Filtre (requestBody) değişince kart ilk sayfadan yeniden yüklenir.
-export default function SayfaliTabloKarti({ type, requestBody, title, columns, scrollX, aramaPlaceholder, exportRows, modalSubtitle, onLoadResult }) {
+export default function SayfaliTabloKarti({ type, requestBody, title, columns, aramaPlaceholder, exportRows, modalSubtitle, onLoadResult }) {
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -156,9 +169,7 @@ export default function SayfaliTabloKarti({ type, requestBody, title, columns, s
     fetchCardRows();
   }, [type, requestBody, onLoadResult]);
 
-  // Kartta kolonlar içeriğe göre genişler, tablo kartı doldurur; sığmazsa yatay kayar.
-  // Sabit genişlik ve "..." kısaltması yalnız Büyüt penceresinde (sabit başlıklı tablo) gerekir.
-  const kartKolonlari = columns.map((kolon) => ({ ...kolon, width: undefined, ellipsis: false }));
+  const kartKolonlari = columns.map(kartKolonu);
 
   const downloadAll = async (parameter) => {
     setDownloading(true);
@@ -186,7 +197,6 @@ export default function SayfaliTabloKarti({ type, requestBody, title, columns, s
           type={type}
           requestBody={requestBody}
           columns={columns}
-          scrollX={scrollX}
           initialRows={rows}
           initialTotal={total}
           aramaPlaceholder={aramaPlaceholder}
