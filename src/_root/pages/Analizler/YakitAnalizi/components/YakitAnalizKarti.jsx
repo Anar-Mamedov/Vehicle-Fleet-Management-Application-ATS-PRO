@@ -16,6 +16,9 @@ const { Text } = Typography;
 export const EXPANDED_MODAL_BODY_HEIGHT = "calc(100vh - 170px)";
 export const getExpandedTableScrollY = (baslikSatiriSayisi) => (baslikSatiriSayisi > 1 ? "calc(100vh - 331px)" : "calc(100vh - 296px)");
 
+// Verileri Görüntüle pencereleri birkaç kolonlu küçük tablolar gösterir; tam genişlikte sayılar etiketlerinden kopar
+const DATA_MODAL_WIDTH = 760;
+
 const FIXED_BODY_STYLE = { height: EXPANDED_MODAL_BODY_HEIGHT, overflow: "hidden" };
 const SCROLLABLE_BODY_STYLE = { maxHeight: EXPANDED_MODAL_BODY_HEIGHT, overflow: "auto" };
 
@@ -123,7 +126,7 @@ export default function YakitAnalizKarti({
       </Modal>
 
       {dataContent ? (
-        <Modal title={pencereBasligi} open={dataOpen} onCancel={() => setDataOpen(false)} footer={null} width="92vw" style={{ top: 20 }} styles={{ body: SCROLLABLE_BODY_STYLE }} destroyOnClose>
+        <Modal title={pencereBasligi} open={dataOpen} onCancel={() => setDataOpen(false)} footer={null} width={DATA_MODAL_WIDTH} style={{ top: 20 }} styles={{ body: SCROLLABLE_BODY_STYLE }} destroyOnClose>
           {dataContent}
         </Modal>
       ) : null}
