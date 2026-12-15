@@ -1,0 +1,150 @@
+import React, { useState } from "react";
+import { Button, Card, Dropdown, Modal, Typography } from "antd";
+import { MoreOutlined } from "@ant-design/icons";
+import { LuDownload, LuFileSpreadsheet, LuMaximize2 } from "react-icons/lu";
+import PropTypes from "prop-types";
+import { t } from "i18next";
+import { colors } from "../utils/constants";
+
+const { Text } = Typography;
+
+// Büyüt penceresinin gövdesi ile içindeki tablo gövdesi birlikte hesaplanır (RULES.md 14).
+// 170px: modal üst boşluğu (20) + iki satırlı başlık (62) + içerik dolgusu (40) + alt boşluk (48).
+// Aradaki 110px: tablo başlığı, yatay kaydırma çubuğu ve arama/sayfalama satırı. Biri değişirse ikisi birlikte güncellenir.
+export const EXPANDED_MODAL_BODY_HEIGHT = "calc(100vh - 170px)";
+export const EXPANDED_TABLE_SCROLL_Y = "calc(100vh - 280px)";
+
+const FIXED_BODY_STYLE = { height: EXPANDED_MODAL_BODY_HEIGHT, overflow: "hidden" };
+const SCROLLABLE_BODY_STYLE = { maxHeight: EXPANDED_MODAL_BODY_HEIGHT, overflow: "auto" };
+
+const CARD_STYLE = { borderRadius: 10, border: `1px solid ${colors.cardBorder}`, height: "100%", display: "flex", flexDirection: "column" };
+const CARD_HEADER_STYLE = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px", borderBottom: `1px solid ${colors.divider}` };
+const CARD_BODY_STYLE = { padding: 16, flex: 1 };
+
+const MENU_ICON_STYLE = { fontSize: 15 };
+
+// Excel düğmesi modalın kapatma (X) düğmesiyle çakışmasın diye başlığın sağında boşluk bırakılır
+function PencereBasligi({ title, subtitle, onDownload, downloading }) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, paddingRight: 40 }}>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 18, fontWeight: 600, color: colors.title, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</div>
+        {subtitle ? (
+          <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </div>
+      {onDownload ? (
+        <Button icon={<LuDownload />} loading={downloading} onClick={onDownload} style={{ flexShrink: 0, display: "flex", alignItems: "center" }}>
+          {t("excelEAktar")}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+PencereBasligi.propTypes = {
+  title: PropTypes.string.isRequired,
+  subtitle: PropTypes.string,
+  onDownload: PropTypes.func,
+  downloading: PropTypes.bool,
+};
+
+// Yakıt analizi bölümlerinin ortak kart kabuğu: başlık, başlığın yanındaki seçimler ve sağdaki işlem menüsü.
+// Menü tasarımdaki sırayla kurulur: grafiklerde "Verileri Görüntüle, Excel'e Aktar, Büyüt", tablolarda "Büyüt, Excel'e Aktar".
+export default function YakitAnalizKarti({
+  title,
+  extra = null,
+  modalSubtitle = undefined,
+  onDownload = undefined,
+  downloading = false,
+  expandedContent = null,
+  expandedFixedHeight = false,
+  dataContent = null,
+  onExpandOpen = undefined,
+  onExpandedDownload = undefined,
+  children,
+}) {
+  const [expandedOpen, setExpandedOpen] = useState(false);
+  const [dataOpen, setDataOpen] = useState(false);
+
+  const expandItem = { key: "expand", icon: <LuMaximize2 style={MENU_ICON_STYLE} />, label: t("buyut") };
+  const excelItem = { key: "excel", icon: <LuDownload style={MENU_ICON_STYLE} />, label: t("excelEAktar"), disabled: downloading };
+  const dataItem = { key: "data", icon: <LuFileSpreadsheet style={MENU_ICON_STYLE} />, label: t("verileriGoruntule") };
+  const menuItems = dataContent ? [dataItem, excelItem, expandItem] : [expandItem, excelItem];
+
+  const handleMenuClick = ({ key }) => {
+    if (key === "expand") {
+      onExpandOpen?.();
+      setExpandedOpen(true);
+    }
+    if (key === "data") {
+      setDataOpen(true);
+    }
+    if (key === "excel") {
+      onDownload?.();
+    }
+  };
+
+  const pencereBasligi = <PencereBasligi title={title} subtitle={modalSubtitle} onDownload={onDownload} downloading={downloading} />;
+  const genisPencereBasligi = onExpandedDownload ? <PencereBasligi title={title} subtitle={modalSubtitle} onDownload={onExpandedDownload} downloading={downloading} /> : pencereBasligi;
+
+  return (
+    <>
+      <Card bordered={false} style={CARD_STYLE} styles={{ body: { padding: 0, display: "flex", flexDirection: "column", flex: 1 } }}>
+        <div style={CARD_HEADER_STYLE}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: colors.title, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={title}>
+            {title}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+            {extra}
+            <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items: menuItems, onClick: handleMenuClick }}>
+              <Button type="text" size="small" aria-label={title} icon={<MoreOutlined style={{ fontSize: 18, color: colors.muted }} />} />
+            </Dropdown>
+          </div>
+        </div>
+        <div style={CARD_BODY_STYLE}>{children}</div>
+      </Card>
+
+      <Modal
+        title={genisPencereBasligi}
+        open={expandedOpen}
+        onCancel={() => setExpandedOpen(false)}
+        footer={null}
+        width="92vw"
+        style={{ top: 20 }}
+        styles={{ body: expandedFixedHeight ? FIXED_BODY_STYLE : SCROLLABLE_BODY_STYLE }}
+        destroyOnClose
+      >
+        {expandedContent || children}
+      </Modal>
+
+      {dataContent ? (
+        <Modal title={pencereBasligi} open={dataOpen} onCancel={() => setDataOpen(false)} footer={null} width="92vw" style={{ top: 20 }} styles={{ body: SCROLLABLE_BODY_STYLE }} destroyOnClose>
+          {dataContent}
+        </Modal>
+      ) : null}
+    </>
+  );
+}
+
+YakitAnalizKarti.propTypes = {
+  title: PropTypes.string.isRequired,
+  extra: PropTypes.node,
+  // Büyüt ve Verileri Görüntüle pencerelerinde başlığın altında görünen açıklama (aktif filtreler vb.)
+  modalSubtitle: PropTypes.string,
+  onDownload: PropTypes.func,
+  downloading: PropTypes.bool,
+  // Verilmezse Büyüt penceresinde kartın içeriği gösterilir
+  expandedContent: PropTypes.node,
+  // Kendi içinde kayan tablolarda pencere gövdesi sabit yükseklikte tutulur, tek kaydırma tablonun içindedir
+  expandedFixedHeight: PropTypes.bool,
+  // Verildiğinde menüye "Verileri Görüntüle" eklenir; grafik bölümlerinin tablo görünümü
+  dataContent: PropTypes.node,
+  // Büyüt penceresi açılırken çağrılır (pencereye özel arama gibi durumları sıfırlamak için)
+  onExpandOpen: PropTypes.func,
+  // Büyüt penceresindeki Excel düğmesi farklı kapsamla indirecekse (ör. pencerede yapılan arama) verilir
+  onExpandedDownload: PropTypes.func,
+  children: PropTypes.node.isRequired,
+};

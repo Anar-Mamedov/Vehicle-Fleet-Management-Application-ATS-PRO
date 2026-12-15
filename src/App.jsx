@@ -116,7 +116,7 @@ const Hazirlaniyor = lazyWithRetry(() => import("./_root/pages/Hazirlaniyor"));
 const ServisIslemleri = lazyWithRetry(() => import("./_root/pages/vehicles-control/ServisIslemleri/ServisIslemleri"));
 
 // Analizler
-const YakitTuketimAnalizi = lazyWithRetry(() => import("./_root/pages/Analizler/YakitTuketimAnalizi/YakitTuketimAnalizi.jsx"));
+const YakitAnalizi = lazyWithRetry(() => import("./_root/pages/Analizler/YakitAnalizi/YakitAnalizi.jsx"));
 const PerformansAnalizi = lazyWithRetry(() => import("./_root/pages/Analizler/PerformansAnalizi/PerformansAnalizi.jsx"));
 const MaliyetAnalizi = lazyWithRetry(() => import("./_root/pages/Analizler/MaliyetAnalizi/MaliyetAnalizi.jsx"));
 const ExtremesAnalysis = lazyWithRetry(() => import("./_root/pages/Analizler/ExtremesAnalysis/ExtremesAnalysis.jsx"));
@@ -407,7 +407,7 @@ const App = () => {
               <Route path="/talep-yonetimi" element={<TalepYonetimi />} />
               
               {/* Analizler */}
-              <Route path="/fuel-analysis" element={<YakitTuketimAnalizi />} />
+              <Route path="/fuel-analysis" element={<YakitAnalizi />} />
               <Route path="/performance-analysis" element={<PerformansAnalizi />} />
               <Route path="/cost-analysis" element={<MaliyetAnalizi />} />
               <Route path="/extremes-analysis" element={<ExtremesAnalysis />} />
