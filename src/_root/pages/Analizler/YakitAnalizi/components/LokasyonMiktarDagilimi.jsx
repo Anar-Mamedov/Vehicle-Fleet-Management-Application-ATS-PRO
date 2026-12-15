@@ -4,15 +4,16 @@ import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import PropTypes from "prop-types";
 import { t } from "i18next";
 import YakitAnalizKarti from "./YakitAnalizKarti";
-import { BIRIM, LOKASYON_DAGILIM_PREVIEW_COUNT, colors, lokasyonRenkleri } from "../utils/constants";
+import { BIRIM, LOKASYON_DAGILIM_PREVIEW_COUNT, colors, digerLokasyonRengi, lokasyonRenkleri } from "../utils/constants";
 import { formatShare, formatWithUnit, safeText, sumWithInputPrecision } from "../utils/formatters";
 import { lokasyonDagilimRows } from "../utils/exportMappers";
 import { downloadRowsAsXlsx } from "../../OperasyonAnalizi/utils/exporters";
 
-const DIGER_RENGI = lokasyonRenkleri[lokasyonRenkleri.length - 1];
-const DILIM_RENKLERI = lokasyonRenkleri.slice(0, -1);
+// Sabit renkler bitince (çok lokasyonlu firmalarda) ton altın açıyla ilerletilir; böylece renkler tekrar etmez
+const ALTIN_ACI = 137.508;
 
-const getDilimRengi = (index) => DILIM_RENKLERI[index % DILIM_RENKLERI.length];
+const getDilimRengi = (index) =>
+  index < lokasyonRenkleri.length ? lokasyonRenkleri[index] : `hsl(${Math.round((index * ALTIN_ACI) % 360)}, 62%, 48%)`;
 
 // Halka grafik ve sağındaki lejant; ortada toplam miktar yazar
 function DagilimGorunumu({ dilimler, toplam, boyut }) {
@@ -81,7 +82,7 @@ export default function LokasyonMiktarDagilimi({ rows, loading, modalSubtitle })
     const ilkDilimler = tumDilimler.slice(0, LOKASYON_DAGILIM_PREVIEW_COUNT - 1);
     const digerMiktar = sumWithInputPrecision(tumDilimler.slice(LOKASYON_DAGILIM_PREVIEW_COUNT - 1).map((item) => item.toplamMiktar));
 
-    return [...ilkDilimler, { anahtar: "diger", lokasyon: t("diger"), toplamMiktar: digerMiktar, renk: DIGER_RENGI }];
+    return [...ilkDilimler, { anahtar: "diger", lokasyon: t("diger"), toplamMiktar: digerMiktar, renk: digerLokasyonRengi }];
   }, [tumDilimler]);
 
   const baslik = t("lokasyonlaraGoreMiktarDagilimi");

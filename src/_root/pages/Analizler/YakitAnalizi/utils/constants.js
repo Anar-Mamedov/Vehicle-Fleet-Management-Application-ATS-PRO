@@ -112,5 +112,8 @@ export const colors = {
   aylikBar: "#8a7cc8",
 };
 
-// Lokasyon dağılımı dilim renkleri; sıra en büyük lokasyondan başlar
-export const lokasyonRenkleri = ["#1d72e8", "#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#06b6d4", "#94a3b8"];
+// Lokasyon dağılımı dilim renkleri; sıra en büyük lokasyondan başlar. Komşu renkler birbirine benzemesin diye
+// ton sırası karışıktır; kartta ilk 5'i, Büyüt penceresinde tüm lokasyonlar kullanılır.
+export const lokasyonRenkleri = ["#1d72e8", "#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#f43f5e", "#84cc16", "#a16207", "#4338ca", "#0f766e", "#db2777", "#ea580c"];
+// "Diğer" dilimi yalnız kartta kullanılır ve hiçbir lokasyon rengiyle karışmaz
+export const digerLokasyonRengi = "#94a3b8";
