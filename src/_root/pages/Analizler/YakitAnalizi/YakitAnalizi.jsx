@@ -22,6 +22,7 @@ import {
   LOKASYON_DAGILIM_TYPE,
   TIP_BASLIK_ANAHTARLARI,
   YILLIK_TYPE,
+  YILLIK_VARSAYILAN_YIL_SAYISI,
   colors,
   emptyFilters,
 } from "./utils/constants";
@@ -59,8 +60,8 @@ const getVarsayilanFormDegerleri = () => {
 
   return {
     [FORM_ALANLARI.tarihAraligi]: getDefaultDateRange(),
-    // Backend önerisi: grafikler ilk açılışta içinde bulunulan yılla başlar
-    [FORM_ALANLARI.yillikBaslangicYil]: buYil,
+    // Yıllık grafik geriye dönük son yılları (bu yıl dahil), aylık grafik içinde bulunulan yılı gösterir
+    [FORM_ALANLARI.yillikBaslangicYil]: buYil - (YILLIK_VARSAYILAN_YIL_SAYISI - 1),
     [FORM_ALANLARI.yillikBitisYil]: buYil,
     [FORM_ALANLARI.yillikGosterge]: GOSTERGE.MIKTAR,
     [FORM_ALANLARI.aylikYil]: buYil,

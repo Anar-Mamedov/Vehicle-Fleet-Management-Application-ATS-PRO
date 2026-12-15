@@ -26,6 +26,8 @@ export const LOKASYON_DAGILIM_PREVIEW_COUNT = 6;
 
 // Yıl seçimlerinde içinde bulunulan yıl dahil geriye doğru sunulan yıl sayısı
 export const YIL_SECENEK_SAYISI = 10;
+// Yıllık grafik ilk açılışta içinde bulunulan yıl dahil geriye dönük bu kadar yılı gösterir
+export const YILLIK_VARSAYILAN_YIL_SAYISI = 5;
 
 // Grafik göstergesi: miktar ve tutar aynı yanıtta geldiği için seçim değişince yeni istek atılmaz
 export const GOSTERGE = {
