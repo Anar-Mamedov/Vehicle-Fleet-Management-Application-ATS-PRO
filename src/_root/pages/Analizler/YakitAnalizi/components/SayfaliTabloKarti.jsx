@@ -24,8 +24,34 @@ const tableShape = {
 const kolonGenisligi = (kolon) => (kolon.children ? kolon.children.reduce((toplam, altKolon) => toplam + kolonGenisligi(altKolon), 0) : kolon.width);
 
 // Kartta kolonlar içeriğe göre genişler, tablo kartı doldurur; sığmazsa yatay kayar.
-// Sabit genişlik ve "..." kısaltması yalnız Büyüt penceresinde (sabit başlıklı tablo) gerekir.
-const kartKolonu = (kolon) => ({ ...kolon, width: undefined, ellipsis: false, ...(kolon.children ? { children: kolon.children.map(kartKolonu) } : {}) });
+// Sabit genişlik ve "..." kısaltması Büyüt penceresinde (sabit başlıklı tablo) gerekir. Kartta yalnız uzun metin
+// kolonları (kartMaxGenislik) sınırlanır; tam metin üzerine gelince görünür.
+const kartKolonu = (kolon) => {
+  const { kartMaxGenislik, ...antdKolonu } = kolon;
+  const kartaUygun = { ...antdKolonu, width: undefined, ellipsis: false };
+
+  if (kolon.children) {
+    kartaUygun.children = kolon.children.map(kartKolonu);
+  }
+
+  if (kartMaxGenislik) {
+    kartaUygun.render = (value, record, index) => {
+      const icerik = kolon.render ? kolon.render(value, record, index) : value;
+      // Üzerine gelince görünen tam metin: render düz metin döndürüyorsa o, yoksa hücrenin ham değeri
+      const tamMetin = [icerik, value].find((aday) => typeof aday === "string");
+      return (
+        <span
+          style={{ display: "inline-block", maxWidth: kartMaxGenislik, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}
+          title={tamMetin}
+        >
+          {icerik}
+        </span>
+      );
+    };
+  }
+
+  return kartaUygun;
+};
 
 // Büyüt penceresi: üstte arama, altta toplam kayıt ile sunucu sayfalaması (setPointId/diff) ve sayfa boyutu.
 // Kartın ilk isteği tüm kayıtları getirdiyse (recordCount <= 10) pencere yeni istek atmadan o satırları kullanır.

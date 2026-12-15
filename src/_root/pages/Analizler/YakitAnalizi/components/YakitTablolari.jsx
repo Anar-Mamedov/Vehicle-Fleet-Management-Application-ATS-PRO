@@ -10,12 +10,14 @@ import { mesafeBasligi, ortalamaTuketimBasligi, yakitBasligi } from "../utils/ko
 import { aracKarsilastirmaRows, lokasyonPerformansRows, surucuVerimlilikRows, tuketimDegisimRows } from "../utils/exportMappers";
 
 // Her kolon genişlik taşır: Büyüt penceresinde fazla alan kolonlara bu oranla dağılır, ilk kolon tek başına yayılmaz.
-// İlk (tanımlayıcı) kolon tasarımdaki gibi kalın yazılır.
-const anaKolon = (dataIndex, title, width) => ({
+// İlk (tanımlayıcı) kolon tasarımdaki gibi kalın yazılır. Uzun ad olabilen kolonlar kartta kartMaxGenislik ile kısalır
+// (yarım genişlikteki kartlar 1600px ekranda da sığsın diye); tam ad üzerine gelince ve Büyüt penceresinde görünür.
+const anaKolon = (dataIndex, title, width, kartMaxGenislik) => ({
   title,
   dataIndex,
   key: dataIndex,
   width,
+  kartMaxGenislik,
   ellipsis: true,
   render: (value) => <span style={{ fontWeight: 600, color: colors.title }}>{safeText(value)}</span>,
 });
@@ -46,7 +48,7 @@ const ortakProps = {
 // type=9: lokasyon adına göre aranır
 export function LokasyonYakitPerformansi(props) {
   const columns = [
-    anaKolon("lokasyon", t("lokasyon"), 240),
+    anaKolon("lokasyon", t("lokasyon"), 240, 160),
     sayiKolonu("aracSayisi", t("aracSayisi"), 100),
     sayiKolonu("toplamMiktar", yakitBasligi(), 110),
     sayiKolonu("toplamMesafe", mesafeBasligi(), 120),
@@ -77,6 +79,8 @@ export function AracBazliYakitKarsilastirmasi(props) {
       title: t("aracModel"),
       key: "aracModel",
       width: 280,
+      // Uzun marka/model adları kartta tabloyu taşırmasın; tam ad Büyüt penceresinde ve üzerine gelince görünür
+      kartMaxGenislik: 220,
       ellipsis: true,
       render: (_, record) => [record.marka, record.model].filter(Boolean).join(" ") || "-",
     },
@@ -128,7 +132,7 @@ YakitTuketimDegisimAnalizi.propTypes = ortakProps;
 // type=12: sürücü adına göre aranır. Dönem kolonları Tüketim Değişim Analizi ile aynı sırada ve adla gösterilir.
 export function SurucuBazliYakitVerimliligi(props) {
   const columns = [
-    anaKolon("surucu", t("surucu"), 220),
+    anaKolon("surucu", t("surucu"), 220, 130),
     sayiKolonu("toplamMesafe", mesafeBasligi(), 110),
     donemTuketimGrubu(),
     degisimKolonu(),

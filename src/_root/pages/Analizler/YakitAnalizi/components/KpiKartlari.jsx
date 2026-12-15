@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Col, Row, Typography } from "antd";
+import { Card, Col, Grid, Row, Typography } from "antd";
 import { LuCircleDollarSign, LuFuel, LuGauge, LuMapPin, LuTruck } from "react-icons/lu";
 import PropTypes from "prop-types";
 import { t } from "i18next";
@@ -8,6 +8,7 @@ import { BIRIM, colors } from "../utils/constants";
 import { formatNumber, formatWithUnit } from "../utils/formatters";
 
 const { Text } = Typography;
+const { useBreakpoint } = Grid;
 
 // type=1..5 kartları; her kartın değer, önceki dönem alanı ve birimi servis yanıtındaki adlarla eşlenir.
 // Tutar para birimi simgesi olmadan gösterilir: para birimi uygulama ayarından gelmediği sürece simge sabit yazılmaz.
@@ -83,11 +84,16 @@ KpiKarti.propTypes = {
   data: PropTypes.object,
 };
 
+// Beş kart geniş ekranda (xxl) tek satırda eşit dağılır. Daha dar ekranlarda 3+2 dizilir; tek satıra sığmayan
+// beşinci kartın kendi satırını tek başına kaplaması (4+1) önlenir.
 export default function KpiKartlari({ dataByType }) {
+  const screens = useBreakpoint();
+  const kartFlex = screens.xxl ? "1 1 0" : "1 1 300px";
+
   return (
     <Row gutter={[12, 12]}>
       {KART_TANIMLARI.map((tanim) => (
-        <Col key={tanim.type} flex="1 1 200px">
+        <Col key={tanim.type} flex={kartFlex}>
           <KpiKarti tanim={tanim} data={dataByType[tanim.type]} />
         </Col>
       ))}

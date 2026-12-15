@@ -216,6 +216,7 @@ function YakitAnaliziIcerik() {
             </Spin>
           ) : null}
 
+          {/* Grafikler 1200px üstünde yan yana; çok kolonlu tablo kartları ancak 1600px üstünde yan yana sığar */}
           <Row gutter={[12, 12]}>
             {yillikGorunur ? (
               <Col xs={24} xl={12}>
@@ -228,12 +229,12 @@ function YakitAnaliziIcerik() {
               </Col>
             ) : null}
             {dagilimGorunur ? (
-              <Col xs={24} xl={8}>
+              <Col xs={24} xxl={8}>
                 <LokasyonMiktarDagilimi rows={ozetData[LOKASYON_DAGILIM_TYPE] ?? []} loading={ozetLoading} modalSubtitle={filtreOzeti} />
               </Col>
             ) : null}
             {gorunurluk?.lokasyonPerformansi ? (
-              <Col xs={24} xl={16}>
+              <Col xs={24} xxl={16}>
                 <LokasyonYakitPerformansi {...tabloProps} />
               </Col>
             ) : null}
@@ -243,12 +244,12 @@ function YakitAnaliziIcerik() {
               </Col>
             ) : null}
             {gorunurluk?.tuketimDegisimi ? (
-              <Col xs={24} xl={12}>
+              <Col xs={24} xxl={12}>
                 <YakitTuketimDegisimAnalizi {...tabloProps} />
               </Col>
             ) : null}
             {gorunurluk?.surucuVerimliligi ? (
-              <Col xs={24} xl={12}>
+              <Col xs={24} xxl={12}>
                 <SurucuBazliYakitVerimliligi {...tabloProps} />
               </Col>
             ) : null}

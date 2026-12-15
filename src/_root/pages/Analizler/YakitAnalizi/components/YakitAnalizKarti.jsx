@@ -23,7 +23,10 @@ const FIXED_BODY_STYLE = { height: EXPANDED_MODAL_BODY_HEIGHT, overflow: "hidden
 const SCROLLABLE_BODY_STYLE = { maxHeight: EXPANDED_MODAL_BODY_HEIGHT, overflow: "auto" };
 
 const CARD_STYLE = { borderRadius: 10, border: `1px solid ${colors.cardBorder}`, height: "100%", display: "flex", flexDirection: "column" };
-const CARD_HEADER_STYLE = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px", borderBottom: `1px solid ${colors.divider}` };
+const CARD_HEADER_STYLE = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "12px 16px", borderBottom: `1px solid ${colors.divider}` };
+// Başlık ve seçimler aynı satıra sığmazsa seçimler başlığın altına iner; başlık kesilmez, menü sağ üstte kalır
+const CARD_HEADER_MAIN_STYLE = { flex: 1, minWidth: 0, display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: 12, rowGap: 8 };
+const CARD_TITLE_STYLE = { flex: "0 1 auto", minWidth: 0, maxWidth: "100%", fontSize: 15, fontWeight: 600, color: colors.title, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 const CARD_BODY_STYLE = { padding: 16, flex: 1 };
 
 const MENU_ICON_STYLE = { fontSize: 15 };
@@ -99,15 +102,15 @@ export default function YakitAnalizKarti({
     <>
       <Card bordered={false} style={CARD_STYLE} styles={{ body: { padding: 0, display: "flex", flexDirection: "column", flex: 1 } }}>
         <div style={CARD_HEADER_STYLE}>
-          <div style={{ fontSize: 15, fontWeight: 600, color: colors.title, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={title}>
-            {title}
+          <div style={CARD_HEADER_MAIN_STYLE}>
+            <div style={CARD_TITLE_STYLE} title={title}>
+              {title}
+            </div>
+            {extra ? <div style={{ marginLeft: "auto" }}>{extra}</div> : null}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            {extra}
-            <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items: menuItems, onClick: handleMenuClick }}>
-              <Button type="text" size="small" aria-label={title} icon={<MoreOutlined style={{ fontSize: 18, color: colors.muted }} />} />
-            </Dropdown>
-          </div>
+          <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items: menuItems, onClick: handleMenuClick }}>
+            <Button type="text" size="small" aria-label={title} icon={<MoreOutlined style={{ fontSize: 18, color: colors.muted }} />} />
+          </Dropdown>
         </div>
         <div style={CARD_BODY_STYLE}>{children}</div>
       </Card>
