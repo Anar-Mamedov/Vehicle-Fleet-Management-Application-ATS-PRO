@@ -19,3 +19,7 @@ export const GetLocationByDepoIdService = async (id) => {
 export const CodeItemValidateService = async (data) => {
   return await http.post(`/TableCodeItem/IsCodeItemExist`, data);
 };
+
+export const GetDriverListForSelectInputService = async () => {
+  return await http.get(`/Driver/GetDriverListForSelectInput`);
+};
