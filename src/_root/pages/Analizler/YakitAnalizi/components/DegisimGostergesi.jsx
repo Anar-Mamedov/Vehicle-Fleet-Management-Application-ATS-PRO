@@ -13,8 +13,9 @@ export default function DegisimGostergesi({ value, artisIyi = false }) {
     return <span style={{ color: colors.muted }}>-</span>;
   }
 
+  // Değişim yoksa ok ve kalın yazı kullanılmaz; diğer hücreler gibi sade görünür
   if (sayi === 0) {
-    return <span style={{ color: colors.muted, fontWeight: 600, whiteSpace: "nowrap" }}>{formatAbsolutePercent(sayi)}</span>;
+    return <span style={{ color: colors.muted, whiteSpace: "nowrap" }}>{formatAbsolutePercent(sayi)}</span>;
   }
 
   const iyi = sayi > 0 === artisIyi;
