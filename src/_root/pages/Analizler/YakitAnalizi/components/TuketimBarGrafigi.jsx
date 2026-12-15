@@ -22,8 +22,11 @@ export default function TuketimBarGrafigi({ data, gosterge, color, height = 260 
     return <Empty description={t("veriYok")} image={Empty.PRESENTED_IMAGE_SIMPLE} />;
   }
 
+  // Grafik sabit yükseklikteki kutuda çizilir: satır içi svg'nin taban çizgisi boşluğu kutudan taşıp
+  // Büyüt penceresinde gereksiz kaydırma çubuğu açmasın. İpucu kutusu zaten grafik alanının içinde kalır.
   return (
-    <ResponsiveContainer width="100%" height={height}>
+    <div style={{ height, overflow: "hidden" }}>
+      <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
         <CartesianGrid stroke={colors.grid} strokeDasharray="4 4" vertical={false} />
         <XAxis dataKey="etiket" interval={0} tickLine={false} axisLine={false} tick={EKSEN_YAZISI} />
@@ -36,8 +39,9 @@ export default function TuketimBarGrafigi({ data, gosterge, color, height = 260 
           labelFormatter={(_, payload) => payload?.[0]?.payload?.tooltipEtiket || ""}
         />
         <Bar dataKey={gosterge} fill={color} radius={[3, 3, 0, 0]} maxBarSize={44} isAnimationActive={false} />
-      </BarChart>
-    </ResponsiveContainer>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
