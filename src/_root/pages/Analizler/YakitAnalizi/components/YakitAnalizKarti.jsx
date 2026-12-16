@@ -37,8 +37,10 @@ function PencereBasligi({ title, subtitle, onDownload, downloading }) {
     <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, paddingRight: 40 }}>
       <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: 18, fontWeight: 600, color: colors.title, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</div>
+        {/* Pencere yüksekliği iki satırlı başlığa göre hesaplandığı için alt başlık tek satırda kalır; çok sayıda
+            lokasyon adı sığmazsa "..." ile kısalır, tam metin üzerine gelince görünür */}
         {subtitle ? (
-          <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>
+          <Text type="secondary" ellipsis={{ tooltip: subtitle }} style={{ display: "block", fontSize: 12, fontWeight: 400 }}>
             {subtitle}
           </Text>
         ) : null}
