@@ -6,7 +6,7 @@ import DegisimGostergesi from "./DegisimGostergesi";
 import SayfaliTabloKarti from "./SayfaliTabloKarti";
 import { ARAC_KARSILASTIRMA_TYPE, LOKASYON_PERFORMANS_TYPE, SURUCU_VERIMLILIK_TYPE, TUKETIM_DEGISIM_TYPE, colors } from "../utils/constants";
 import { formatNumber, safeText } from "../utils/formatters";
-import { mesafeBasligi, ortalamaTuketimBasligi, yakitBasligi } from "../utils/kolonBasliklari";
+import { buDonemBasligi, mesafeBasligi, oncekiDonemBasligi, ortalamaTuketimBasligi, yakitBasligi } from "../utils/kolonBasliklari";
 import { aracKarsilastirmaRows, lokasyonPerformansRows, surucuVerimlilikRows, tuketimDegisimRows } from "../utils/exportMappers";
 
 // Her kolon genişlik taşır: Büyüt penceresinde fazla alan kolonlara bu oranla dağılır, ilk kolon tek başına yayılmaz.
@@ -27,14 +27,9 @@ const sayiKolonu = (dataIndex, title, width) => ({ title, dataIndex, key: dataIn
 // Durum yerelleştirilmiş metindir (Accept-Language); sabit bir kod gibi yorumlanmadığı için tek renkte gösterilir
 const durumKolonu = () => ({ title: t("durum"), dataIndex: "durum", key: "durum", width: 120, ellipsis: true, render: (value) => (value ? <Tag bordered={false}>{value}</Tag> : "-") });
 
-// Önceki ve bu dönemin ortalama tüketimi tek grup başlığı altında gösterilir; birim diğer tablolardaki gibi
-// "Ort. Tüketim (L/100 km)" başlığında yazar, alt başlıklar kısa kaldığı için kartlara sığar
-const donemTuketimGrubu = () => ({
-  title: ortalamaTuketimBasligi(),
-  key: "donemTuketimi",
-  align: "center",
-  children: [sayiKolonu("oncekiOrtalamaTuketim", t("oncekiDonem"), 140), sayiKolonu("ortalamaTuketim", t("buDonem"), 140)],
-});
+// Önceki ve bu dönemin ortalama tüketimi grup başlığı olmadan, tek satır başlıklı iki kolonda gösterilir:
+// iki satırlı başlıkta diğer başlıklar kaymış görünüyordu. "Ort. Tüketim" her iki başlıkta da tekrar yazılır.
+const donemTuketimKolonlari = () => [sayiKolonu("oncekiOrtalamaTuketim", oncekiDonemBasligi(), 290), sayiKolonu("ortalamaTuketim", buDonemBasligi(), 260)];
 
 // Tüketim değişiminde düşüş iyidir (yeşil aşağı ok)
 const degisimKolonu = () => ({ title: t("degisimYuzdesi"), dataIndex: "degisimYuzdesi", key: "degisimYuzdesi", width: 120, ellipsis: true, render: (value) => <DegisimGostergesi value={value} /> });
@@ -110,7 +105,7 @@ AracBazliYakitKarsilastirmasi.propTypes = ortakProps;
 export function YakitTuketimDegisimAnalizi(props) {
   const columns = [
     anaKolon("plaka", t("plaka"), 160),
-    donemTuketimGrubu(),
+    ...donemTuketimKolonlari(),
     degisimKolonu(),
     durumKolonu(),
   ];
@@ -134,7 +129,7 @@ export function SurucuBazliYakitVerimliligi(props) {
   const columns = [
     anaKolon("surucu", t("surucu"), 220, 130),
     sayiKolonu("toplamMesafe", mesafeBasligi(), 110),
-    donemTuketimGrubu(),
+    ...donemTuketimKolonlari(),
     degisimKolonu(),
     durumKolonu(),
   ];
