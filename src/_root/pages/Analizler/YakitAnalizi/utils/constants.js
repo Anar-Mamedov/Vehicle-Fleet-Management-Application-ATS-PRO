@@ -93,6 +93,14 @@ export const emptyFilters = {
   surucuIds: [],
 };
 
+// Filtrelerde seçilen kayıtların adları; yalnız Büyüt pencerelerindeki filtre özetinde gösterilir, isteğe gitmez
+export const emptySecimAdlari = {
+  lokasyon: [],
+  aracGrup: [],
+  arac: [],
+  surucu: [],
+};
+
 // Lovable referans tasarımının renkleri; ana renk tasarımdaki mavi yerine uygulamanın temasıdır
 // (global stil .ant-btn-primary için var(--primary) kullanıyor)
 export const colors = {

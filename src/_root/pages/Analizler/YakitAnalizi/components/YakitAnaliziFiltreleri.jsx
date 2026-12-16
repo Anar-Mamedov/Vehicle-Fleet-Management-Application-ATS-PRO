@@ -9,7 +9,7 @@ import KodIDSelectbox from "../../../../components/KodIDSelectbox";
 import LokasyonTable from "../../../../components/LokasyonTable";
 import PlakaSelectbox from "../../../../components/PlakaSelectbox";
 import SurucuMultiSelectbox from "../../../../components/SurucuMultiSelectbox";
-import { ARAC_GRUP_KOD_ID, FORM_ALANLARI, colors, emptyFilters } from "../utils/constants";
+import { ARAC_GRUP_KOD_ID, FORM_ALANLARI, colors, emptyFilters, emptySecimAdlari } from "../utils/constants";
 import { isDateRangeValid } from "../utils/requests";
 
 const { Text } = Typography;
@@ -36,15 +36,29 @@ FiltreAlani.propTypes = {
 export default function YakitAnaliziFiltreleri({ loading, onApply }) {
   const { getValues } = useFormContext();
   const [filters, setFilters] = useState(emptyFilters);
+  const [secimAdlari, setSecimAdlari] = useState(emptySecimAdlari);
 
   const updateFilter = (field, value) => setFilters((state) => ({ ...state, [field]: Array.isArray(value) ? value : [] }));
+  const updateSecimAdlari = (alan, adlar) => setSecimAdlari((state) => ({ ...state, [alan]: adlar.filter(Boolean) }));
 
   // LokasyonTable seçili lokasyon nesnelerini gönderir, temizlendiğinde null döner
-  const handleLokasyonChange = (secilenler) =>
+  const handleLokasyonChange = (secilenler) => {
+    const lokasyonlar = Array.isArray(secilenler) ? secilenler.filter((item) => item.locationId) : [];
     updateFilter(
       "lokasyonIds",
-      Array.isArray(secilenler) ? secilenler.map((item) => item.locationId).filter(Boolean) : []
+      lokasyonlar.map((item) => item.locationId)
     );
+    updateSecimAdlari(
+      "lokasyon",
+      lokasyonlar.map((item) => item.location)
+    );
+  };
+
+  // Çoklu seçim kutuları id dizisiyle birlikte seçilen seçenekleri verir; adlar seçeneklerin etiketidir
+  const handleCokluSecim = (filtreAlani, adAlani) => (ids, secenekler) => {
+    updateFilter(filtreAlani, ids);
+    updateSecimAdlari(adAlani, Array.isArray(secenekler) ? secenekler.map((secenek) => secenek?.label) : []);
+  };
 
   const handleApply = () => {
     const dateRange = getValues(FORM_ALANLARI.tarihAraligi);
@@ -60,7 +74,7 @@ export default function YakitAnaliziFiltreleri({ loading, onApply }) {
       return;
     }
 
-    onApply(filters, dateRange);
+    onApply(filters, dateRange, secimAdlari);
   };
 
   return (
@@ -82,18 +96,18 @@ export default function YakitAnaliziFiltreleri({ loading, onApply }) {
             multiSelect
             isRequired={false}
             placeholder={t("tumu")}
-            onChange={(value) => updateFilter("aracGrupIds", value)}
+            onChange={handleCokluSecim("aracGrupIds", "aracGrup")}
             inputWidth="100%"
             dropdownWidth="260px"
           />
         </FiltreAlani>
 
         <FiltreAlani label={t("arac")} flex={ALAN_FLEX}>
-          <PlakaSelectbox name1={FORM_ALANLARI.arac} mode="multiple" isRequired={false} onChange={(value) => updateFilter("aracIds", value)} inputWidth="100%" dropdownWidth="260px" />
+          <PlakaSelectbox name1={FORM_ALANLARI.arac} mode="multiple" isRequired={false} onChange={handleCokluSecim("aracIds", "arac")} inputWidth="100%" dropdownWidth="260px" />
         </FiltreAlani>
 
         <FiltreAlani label={t("surucu")} flex={ALAN_FLEX}>
-          <SurucuMultiSelectbox name1={FORM_ALANLARI.surucu} placeholder={t("tumu")} onChange={(value) => updateFilter("surucuIds", value)} />
+          <SurucuMultiSelectbox name1={FORM_ALANLARI.surucu} placeholder={t("tumu")} onChange={handleCokluSecim("surucuIds", "surucu")} />
         </FiltreAlani>
 
         <Button

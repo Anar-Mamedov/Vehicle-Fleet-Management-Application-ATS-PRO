@@ -25,6 +25,7 @@ import {
   YILLIK_VARSAYILAN_YIL_SAYISI,
   colors,
   emptyFilters,
+  emptySecimAdlari,
 } from "./utils/constants";
 import { buildRequestBody, fetchInfoByType, getDefaultDateRange } from "./utils/requests";
 
@@ -72,20 +73,25 @@ const getVarsayilanFormDegerleri = () => {
 
 const emptyOzetData = () => Object.fromEntries([...KPI_TYPES, LOKASYON_DAGILIM_TYPE].map((type) => [type, null]));
 
-// "Aktif filtreler: 01.01.2026 – 31.12.2026 · Tüm Lokasyonlar · Araç: 2" (Büyüt pencerelerinin alt başlığı)
-const buildFiltreOzeti = (filters, dateRange) => {
+// Seçimler sayı yerine adlarıyla yazılır. Her seçimin adı bulunamadıysa (seçenek etiketi gelmediyse) eksik liste
+// yerine seçim sayısı gösterilir.
+const secimOzeti = (etiket, ids, adlar) => `${etiket}: ${adlar.length === ids.length ? adlar.join(", ") : ids.length}`;
+
+// "Aktif filtreler: 01.01.2026 – 31.12.2026 · Lokasyon: Merkez, Depo · Araç: 34 ABC 123" (Büyüt pencerelerinin alt başlığı).
+// Lokasyon seçilmediyse "Tüm Lokasyonlar" yazılır; diğer filtreler yalnız seçildiklerinde görünür.
+const buildFiltreOzeti = ({ filters, dateRange, secimAdlari }) => {
   const parcalar = [`${formatDateByLocale(dateRange?.[0])} – ${formatDateByLocale(dateRange?.[1])}`];
 
-  parcalar.push(filters.lokasyonIds.length ? `${t("lokasyon")}: ${filters.lokasyonIds.length}` : t("tumLokasyonlar"));
-  if (filters.aracGrupIds.length) parcalar.push(`${t("aracGrubu")}: ${filters.aracGrupIds.length}`);
-  if (filters.aracIds.length) parcalar.push(`${t("arac")}: ${filters.aracIds.length}`);
-  if (filters.surucuIds.length) parcalar.push(`${t("surucu")}: ${filters.surucuIds.length}`);
+  parcalar.push(filters.lokasyonIds.length ? secimOzeti(t("lokasyon"), filters.lokasyonIds, secimAdlari.lokasyon) : t("tumLokasyonlar"));
+  if (filters.aracGrupIds.length) parcalar.push(secimOzeti(t("aracGrubu"), filters.aracGrupIds, secimAdlari.aracGrup));
+  if (filters.aracIds.length) parcalar.push(secimOzeti(t("arac"), filters.aracIds, secimAdlari.arac));
+  if (filters.surucuIds.length) parcalar.push(secimOzeti(t("surucu"), filters.surucuIds, secimAdlari.surucu));
 
   return `${t("aktifFiltreler")}: ${parcalar.join(" · ")}`;
 };
 
 function YakitAnaliziIcerik() {
-  const [uygulananFiltreler, setUygulananFiltreler] = useState(() => ({ filters: emptyFilters, dateRange: getDefaultDateRange() }));
+  const [uygulananFiltreler, setUygulananFiltreler] = useState(() => ({ filters: emptyFilters, dateRange: getDefaultDateRange(), secimAdlari: emptySecimAdlari }));
   const [ozetData, setOzetData] = useState(emptyOzetData);
   const [yillikRows, setYillikRows] = useState([]);
   const [aylikRows, setAylikRows] = useState([]);
@@ -102,7 +108,7 @@ function YakitAnaliziIcerik() {
   });
 
   const requestBody = useMemo(() => buildRequestBody(uygulananFiltreler.filters, uygulananFiltreler.dateRange), [uygulananFiltreler]);
-  const filtreOzeti = useMemo(() => buildFiltreOzeti(uygulananFiltreler.filters, uygulananFiltreler.dateRange), [uygulananFiltreler]);
+  const filtreOzeti = useMemo(() => buildFiltreOzeti(uygulananFiltreler), [uygulananFiltreler]);
 
   useEffect(() => {
     localStorage.setItem(BOLUM_GORUNURLUK_STORAGE_KEY, JSON.stringify(gorunurluk));
@@ -184,7 +190,7 @@ function YakitAnaliziIcerik() {
     });
   }, [requestBody, aylikYil, aylikGorunur, updateFailedTypes]);
 
-  const handleApply = useCallback((filters, dateRange) => setUygulananFiltreler({ filters, dateRange }), []);
+  const handleApply = useCallback((filters, dateRange, secimAdlari) => setUygulananFiltreler({ filters, dateRange, secimAdlari }), []);
 
   const alinamayanBolumler = [...new Set(failedTypes.map((type) => t(TIP_BASLIK_ANAHTARLARI[type])))];
   const tabloProps = { requestBody, modalSubtitle: filtreOzeti, onLoadResult: handleTableLoadResult };
