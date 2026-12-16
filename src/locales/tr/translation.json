@@ -2387,6 +2387,8 @@
   "aracBirimi": "araç",
   "oncekiDonemeGoreBaslik": "Önceki döneme göre",
   "oncekiDonem": "Önceki Dönem",
+  "ortTuketimOncekiDonem": "Ort. Tüketim Önceki Dönem",
+  "ortTuketimBuDonem": "Ort. Tüketim Bu Dönem",
   "buDonem": "Bu Dönem",
   "degisimYuzdesi": "Değişim %",
   "ortTuketim": "Ort. Tüketim",

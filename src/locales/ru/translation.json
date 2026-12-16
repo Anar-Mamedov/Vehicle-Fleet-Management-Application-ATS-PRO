@@ -1326,6 +1326,8 @@
   "aracBirimi": "ТС",
   "oncekiDonemeGoreBaslik": "По сравнению с предыдущим периодом",
   "oncekiDonem": "Предыдущий период",
+  "ortTuketimOncekiDonem": "Ср. расход за предыдущий период",
+  "ortTuketimBuDonem": "Ср. расход за текущий период",
   "buDonem": "Текущий период",
   "degisimYuzdesi": "Изменение %",
   "ortTuketim": "Ср. расход",

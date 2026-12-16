@@ -9,5 +9,5 @@ export const miktarBasligi = () => birimliBaslik("miktar", BIRIM.litre);
 export const yakitBasligi = () => birimliBaslik("yakit", BIRIM.litre);
 export const mesafeBasligi = () => birimliBaslik("mesafe", BIRIM.km);
 export const ortalamaTuketimBasligi = () => birimliBaslik("ortTuketim", BIRIM.ortalamaTuketim);
-export const oncekiDonemBasligi = () => birimliBaslik("oncekiDonem", BIRIM.ortalamaTuketim);
-export const buDonemBasligi = () => birimliBaslik("buDonem", BIRIM.ortalamaTuketim);
+export const oncekiDonemBasligi = () => birimliBaslik("ortTuketimOncekiDonem", BIRIM.ortalamaTuketim);
+export const buDonemBasligi = () => birimliBaslik("ortTuketimBuDonem", BIRIM.ortalamaTuketim);
