@@ -209,6 +209,8 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
     mulkiyetID: null,
     maliyetMerkezi: null,
     maliyetMerkeziID: null,
+    proje: null,
+    projeID: null,
     departmanID: 0,
     surucuId: 0,
     yakitTipId: 0,
@@ -326,6 +328,8 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
         setValue("mulkiyet", toNullable(res?.data.aracMulkiyet));
         setValue("maliyetMerkeziID", toNullableId(res?.data.maliyetMerkeziKodId));
         setValue("maliyetMerkezi", toNullable(res?.data.maliyetMerkezi));
+        setValue("projeID", toNullableId(res?.data.projeKodId));
+        setValue("proje", toNullable(res?.data.proje));
         setValue("aracCinsiID", toNullableId(res?.data.aracCinsiKodId ?? res?.data.aracCinsi));
         setValue("aracCinsi", toNullable(res?.data.aracCinsi));
         setValue("markaId", toNullableId(res?.data.markaId));
@@ -473,6 +477,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
       utts: values.utts,
       aracMulkiyetKodId: values.mulkiyetID || 0,
       maliyetMerkeziKodId: values.maliyetMerkeziID || 0,
+      projeKodId: values.projeID || 0,
       durumKodId: values.durumID || 0,
       DepoBataryaKapasitesi: Number(values.DepoBataryaKapasitesi), // name i alborzdan al
       tamDepoSarjIleMenzil: Number(values.tamDepoSarjIleMenzil), // namei alborzdan al

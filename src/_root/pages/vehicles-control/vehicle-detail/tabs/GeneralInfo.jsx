@@ -129,6 +129,9 @@ const GeneralInfo = ({ mandatoryFields }) => {
             <FormAlani label={t("maliyetMerkezi")}>
               <KodIDSelectbox name1="maliyetMerkezi" kodID={930} isRequired={false} />
             </FormAlani>
+            <FormAlani label={t("projeBirim")}>
+              <KodIDSelectbox name1="proje" kodID={929} isRequired={false} />
+            </FormAlani>
             <FormAlani label={t("anahtarKodu")}>
               <TextInput name="anahtarKodu" />
             </FormAlani>
