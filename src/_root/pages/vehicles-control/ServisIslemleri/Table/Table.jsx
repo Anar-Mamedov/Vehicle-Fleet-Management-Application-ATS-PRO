@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef } from "react";
+import PropTypes from "prop-types";
 import { useFormContext } from "react-hook-form";
 import ContextMenu from "../components/ContextMenu/ContextMenu";
 import CreateDrawer from "../Insert/CreateDrawer";
@@ -14,6 +15,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { Resizable } from "react-resizable";
 import "./ResizeStyle.css";
 import AxiosInstance from "../../../../../api/http";
+import { CustomInputsReadService } from "../../../../../api/service";
+import { showApiHataMesaji } from "../../../../../utils/apiMesajlari";
 import { FormProvider, useForm } from "react-hook-form";
 import styled from "styled-components";
 import dayjs from "dayjs";
@@ -52,6 +55,11 @@ const approvalTranslationKeyById = {
   2: "onaylandi",
   3: "onaylanmadi",
 };
+
+// Servis işlemlerinin özel alanları (ekleme/düzenleme ekranındaki "Özel Alanlar" sekmesiyle aynı form)
+const CUSTOM_FIELD_FORM = "SERVİS";
+const CUSTOM_TEXT_FIELD_KEYS = ["ozelAlan1", "ozelAlan2", "ozelAlan3", "ozelAlan4", "ozelAlan5", "ozelAlan6", "ozelAlan7", "ozelAlan8", "ozelAlan9", "ozelAlan10"];
+const CUSTOM_NUMBER_FIELD_KEYS = ["ozelAlan11", "ozelAlan12"];
 
 const { Text } = Typography;
 
@@ -150,7 +158,7 @@ const DraggableRow = ({ id, text, index, moveRow, className, style, visible, onV
 
 // Sütunların sürüklenebilir olmasını sağlayan component sonu
 
-const Ceza = ({ statusId1 }) => {
+const Ceza = ({ statusId1, customFields = {} }) => {
   const formMethods = useForm();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [data, setData] = useState([]);
@@ -757,7 +765,27 @@ const Ceza = ({ statusId1 }) => {
       sorter: (a, b) => (Number(a.onayId) || 0) - (Number(b.onayId) || 0),
     },
 
-    // Diğer kolonlarınız...
+    // Özel alanlar varsayılan olarak gizli; kullanan firmalar "Sütunları Yönet"ten açar
+    ...CUSTOM_TEXT_FIELD_KEYS.map((key) => ({
+      title: customFields[key] || t(key),
+      dataIndex: key,
+      key,
+      width: 130,
+      ellipsis: true,
+      visible: false,
+      sorter: (a, b) => String(a[key] ?? "").localeCompare(String(b[key] ?? "")),
+    })),
+
+    ...CUSTOM_NUMBER_FIELD_KEYS.map((key) => ({
+      title: customFields[key] || t(key),
+      dataIndex: key,
+      key,
+      width: 130,
+      ellipsis: true,
+      visible: false,
+      sorter: (a, b) => (Number(a[key]) || 0) - (Number(b[key]) || 0),
+      render: (value) => formatNumberWithLocale(value),
+    })),
   ];
 
   // tarihleri kullanıcının local ayarlarına bakarak formatlayıp ekrana o şekilde yazdırmak için
@@ -1161,4 +1189,55 @@ const Ceza = ({ statusId1 }) => {
   );
 };
 
-export default Ceza;
+// Özel alan isimleri tablo kurulmadan önce yüklenir: sütun başlıkları ilk render'da sütun durumuna yazılıyor.
+// Tablo Yönetim Paneli'nde de kullanıldığı için isimler burada çekilir, iki ekran da aynı başlıkları gösterir.
+const ServisIslemleriTable = ({ statusId1 }) => {
+  const [customFields, setCustomFields] = useState({});
+  const [customFieldsLoading, setCustomFieldsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchCustomFields = async () => {
+      try {
+        const response = await CustomInputsReadService(CUSTOM_FIELD_FORM);
+        if (isMounted && response.data) {
+          setCustomFields(response.data);
+        }
+      } catch (error) {
+        showApiHataMesaji(error);
+      } finally {
+        if (isMounted) {
+          setCustomFieldsLoading(false);
+        }
+      }
+    };
+
+    fetchCustomFields();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (customFieldsLoading) {
+    return (
+      <div style={{ display: "flex", justifyContent: "center", padding: "50px" }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  return <Ceza statusId1={statusId1} customFields={customFields} />;
+};
+
+Ceza.propTypes = {
+  statusId1: PropTypes.number,
+  customFields: PropTypes.object,
+};
+
+ServisIslemleriTable.propTypes = {
+  statusId1: PropTypes.number,
+};
+
+export default ServisIslemleriTable;

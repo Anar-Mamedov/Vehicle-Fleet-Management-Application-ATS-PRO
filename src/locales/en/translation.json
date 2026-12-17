@@ -2167,5 +2167,17 @@
   "aktifFiltreler": "Active filters",
   "yilTekil": "Year",
   "yakitTutari": "Fuel cost",
-  "tarihAraligiSeciniz": "Please select a date range."
+  "tarihAraligiSeciniz": "Please select a date range.",
+  "ozelAlan1": "Custom Field 1",
+  "ozelAlan2": "Custom Field 2",
+  "ozelAlan3": "Custom Field 3",
+  "ozelAlan4": "Custom Field 4",
+  "ozelAlan5": "Custom Field 5",
+  "ozelAlan6": "Custom Field 6",
+  "ozelAlan7": "Custom Field 7",
+  "ozelAlan8": "Custom Field 8",
+  "ozelAlan9": "Custom Field 9",
+  "ozelAlan10": "Custom Field 10",
+  "ozelAlan11": "Custom Field 11",
+  "ozelAlan12": "Custom Field 12"
 }
