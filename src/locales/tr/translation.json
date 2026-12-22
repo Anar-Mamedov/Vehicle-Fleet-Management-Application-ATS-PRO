@@ -2397,5 +2397,21 @@
   "aktifFiltreler": "Aktif filtreler",
   "yilTekil": "Yıl",
   "yakitTutari": "Yakıt tutarı",
-  "tarihAraligiSeciniz": "Lütfen tarih aralığı seçin."
+  "tarihAraligiSeciniz": "Lütfen tarih aralığı seçin.",
+  "plakaDegisimi": "Plaka Değişimi",
+  "plakaDegisimListesi": "Plaka Değişim Listesi",
+  "plakaDegisimListesiAciklama": "Aracın plaka geçmişi listelenir, değişiklik seçili kayıt üzerinden yapılır.",
+  "plakaDegisimAramaPlaceholder": "Plaka, neden veya kullanıcı ile ara",
+  "plakaDegisimiYok": "Bu araçta henüz plaka değişikliği yapılmamış.",
+  "plakaDegistir": "Plaka Değiştir",
+  "plakaDegistirAciklama": "Araç kimliği sabit kalır, sadece aktif plaka güncellenir.",
+  "mevcutAktifPlaka": "Mevcut Aktif Plaka",
+  "eskiPlaka": "Eski Plaka",
+  "yeniPlaka": "Yeni Plaka",
+  "degisimTarihi": "Değişim Tarihi",
+  "degisimNedeni": "Değişim Nedeni",
+  "degistiren": "Değiştiren",
+  "aktifKayit": "Aktif kayıt",
+  "gecmisKayit": "Geçmiş",
+  "buPlakaKayitli": "Bu plaka zaten kayıtlı. Farklı bir plaka girin."
 }
