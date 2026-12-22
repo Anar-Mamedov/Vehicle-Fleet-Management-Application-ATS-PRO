@@ -132,12 +132,6 @@ const GeneralInfo = ({ mandatoryFields }) => {
             <FormAlani label={t("projeBirim")}>
               <KodIDSelectbox name1="proje" kodID={929} isRequired={false} />
             </FormAlani>
-            <FormAlani label={t("anahtarKodu")}>
-              <TextInput name="anahtarKodu" />
-            </FormAlani>
-            <FormAlani label={t("yedekAnahtar")}>
-              <KodIDSelectbox name1="yedekAnahtar" kodID={888} isRequired={false} />
-            </FormAlani>
           </AlanGrubu>
         </KartBolumu>
 
@@ -152,7 +146,7 @@ const GeneralInfo = ({ mandatoryFields }) => {
         </KartBolumu>
 
         <KartBolumu icon={<LuRadar />} title={t("takipVeKapasite")} genislik={2}>
-          <AlanGrubu sutun={4}>
+          <AlanGrubu sutun={3}>
             <FormAlani label={t("utts")}>
               <TextInput name="utts" />
             </FormAlani>
@@ -164,6 +158,12 @@ const GeneralInfo = ({ mandatoryFields }) => {
             </FormAlani>
             <FormAlani label={t("tamDepoSarjIleMenzil")}>
               <NumberInput name="tamDepoSarjIleMenzil" />
+            </FormAlani>
+            <FormAlani label={t("anahtarKodu")}>
+              <TextInput name="anahtarKodu" />
+            </FormAlani>
+            <FormAlani label={t("yedekAnahtar")}>
+              <KodIDSelectbox name1="yedekAnahtar" kodID={888} isRequired={false} />
             </FormAlani>
           </AlanGrubu>
         </KartBolumu>
