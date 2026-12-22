@@ -90,6 +90,15 @@ export const UpdateDriverSubstitutionItemService = async (data) => {
   return await http.post(`DriverSubstitution/UpdateDriverSubstitutionItem`, data);
 };
 
+// plaka
+export const ChangeVehiclePlateService = async (data) => {
+  return await http.post(`/VehiclePlate/Change`, data);
+};
+
+export const GetVehiclePlateHistoryService = async (id) => {
+  return await http.get(`/VehiclePlate/GetHistory?vId=${id}`);
+};
+
 // km
 export const GetKmUpdateListService = async (diff, currentSetPointId, data) => {
   return await http.post(`/QuickKmUpdate/GetKmUpdateList?diff=${diff}&setPointId=${currentSetPointId}`, data);
