@@ -26,6 +26,7 @@ jobs:
 
       - name: Build project
         env:
+          NODE_OPTIONS: --max-old-space-size=4096 # Vite build needs more than Node's default heap (about 2 GB)
           VITE_APP_GEMINI: ${{ secrets.GEMINI_API_KEY }} # Use VITE_APP_GEMINI
           VITE_APP_BASE_URL: ${{ secrets.BASE_URL }} # Add other env vars as needed
           VITE_AKTARIM_BASE_URL: ${{ secrets.AKTARIM_BASE_URL }}
