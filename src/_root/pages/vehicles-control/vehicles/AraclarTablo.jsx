@@ -702,7 +702,8 @@ const Yakit = ({ ayarlarData, customFields = {}, selectionMode = false, selected
   };
 
   useEffect(() => {
-    if (selectionMode) return;
+    // Araç kartı açıkken context'teki plaka karta aittir (metin); kart kapanınca seçili satırlara döner
+    if (selectionMode || isDetailModalOpen) return;
 
     const newPlakaEntries = selectedRows.map((vehicle) => ({
       id: vehicle.aracId,
@@ -711,7 +712,7 @@ const Yakit = ({ ayarlarData, customFields = {}, selectionMode = false, selected
       lokasyon: vehicle.lokasyon,
     }));
     setPlaka(newPlakaEntries);
-  }, [selectedRows, selectionMode, setPlaka]);
+  }, [selectedRows, selectionMode, isDetailModalOpen, setPlaka]);
 
   useEffect(() => {
     safeSessionStorage.setItem(visitedRowsSessionKey, Array.from(openedRowIds));
@@ -809,6 +810,15 @@ const Yakit = ({ ayarlarData, customFields = {}, selectionMode = false, selected
     },
     [infiniteScrollEnabled, body, selectedDurum, pageSize, searchTerm, triggerStatisticsRefresh] // searchTerm eklendi
   );
+
+  // Plaka değişince satır yerinde güncellenir: liste yeniden çekilmediği için kullanıcı bulunduğu sayfada kalır, seçim ve
+  // açık pencereler (araç kartı, plaka geçmişi) kapanmaz
+  const handlePlakaChange = useCallback((aracId, plaka) => {
+    const updatePlaka = (rows) => (rows.some((row) => row.aracId === aracId) ? rows.map((row) => (row.aracId === aracId ? { ...row, plaka } : row)) : rows);
+    setData(updatePlaka);
+    setSelectedRows(updatePlaka);
+    setSelectedRows1(updatePlaka);
+  }, []);
 
   // filtreleme işlemi için kullanılan useEffect
   const handleBodyChange = useCallback((type, newBody) => {
@@ -2469,7 +2479,7 @@ const Yakit = ({ ayarlarData, customFields = {}, selectionMode = false, selected
               <Button style={{ display: "flex", alignItems: "center" }} onClick={handleDownloadXLSX} loading={xlsxLoading} icon={<FileExcelOutlined />}>
                 İndir
               </Button>
-              <OperationsInfo ids={keyArray} selectedRowsData={selectedRows} onRefresh={refreshTableData} />
+              <OperationsInfo ids={keyArray} selectedRowsData={selectedRows} onRefresh={refreshTableData} onPlakaChange={handlePlakaChange} />
               <ContextMenu selectedRows={selectedRows} refreshTableData={refreshTableData} />
               <AddModal selectedLokasyonId={selectedRowKeys[0]} onRefresh={refreshTableData} />
             </div>
@@ -2513,6 +2523,7 @@ const Yakit = ({ ayarlarData, customFields = {}, selectionMode = false, selected
             setSelectedVehicleId(null);
           }}
           selectedId={selectedVehicleId}
+          onPlakaChange={handlePlakaChange}
           onSuccess={() => {
             refreshTableData();
             setIsDetailModalOpen(false);
