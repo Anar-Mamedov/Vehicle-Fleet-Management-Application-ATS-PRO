@@ -317,11 +317,16 @@ export const TarihListesi = styled.ul`
   }
 `;
 
+// Geniş ekranda beş tarih satırı, yanındaki kartların üç alan satırıyla aynı yükseklikte durur
 export const TarihSatiri = styled.li`
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
+  padding: 4px 0;
+
+  @media ${MOBIL} {
+    padding: 10px 0;
+  }
 
   &:first-child {
     padding-top: 0;
@@ -332,18 +337,24 @@ export const TarihSatiri = styled.li`
   }
 `;
 
+// Dar kartta rozet etiketin altına geçer; ikisi birlikte 36px'lik tarih alanını aşmaz, satır uzamaz
 export const TarihBilgisi = styled.div`
   display: flex;
   flex: 1;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 8px;
+  gap: 0 8px;
   min-width: 0;
+
+  @media ${MOBIL} {
+    row-gap: 4px;
+  }
 `;
 
 export const TarihEtiketi = styled.span`
   font-size: 13px;
+  line-height: 18px;
   color: ${RENKLER.slate700};
 `;
 
@@ -356,7 +367,7 @@ export const TarihGirisi = styled.div`
 `;
 
 export const GunRozeti = styled.span`
-  padding: 2px 8px;
+  padding: 1px 8px;
   border-radius: 6px;
   background: ${({ $zemin }) => $zemin};
   color: ${({ $renk }) => $renk};
