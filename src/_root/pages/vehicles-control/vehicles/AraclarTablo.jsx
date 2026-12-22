@@ -2479,7 +2479,7 @@ const Yakit = ({ ayarlarData, customFields = {}, selectionMode = false, selected
               <Button style={{ display: "flex", alignItems: "center" }} onClick={handleDownloadXLSX} loading={xlsxLoading} icon={<FileExcelOutlined />}>
                 İndir
               </Button>
-              <OperationsInfo ids={keyArray} selectedRowsData={selectedRows} onRefresh={refreshTableData} onPlakaChange={handlePlakaChange} />
+              <OperationsInfo ids={keyArray} selectedRowsData={selectedRows} onRefresh={refreshTableData} />
               <ContextMenu selectedRows={selectedRows} refreshTableData={refreshTableData} />
               <AddModal selectedLokasyonId={selectedRowKeys[0]} onRefresh={refreshTableData} />
             </div>

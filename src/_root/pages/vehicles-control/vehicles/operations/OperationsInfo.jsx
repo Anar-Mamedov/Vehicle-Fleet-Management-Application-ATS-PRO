@@ -5,7 +5,7 @@ import { Button, Dropdown, Space } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import { FaWrench, FaGear, FaBuildingShield } from "react-icons/fa6";
 import { FaFire, FaWallet, FaCarCrash } from "react-icons/fa";
-import { MdHealthAndSafety, MdHandyman, MdAutorenew, MdSwitchAccount, MdFactCheck, MdSpeed, MdRoute, MdPin } from "react-icons/md";
+import { MdHealthAndSafety, MdHandyman, MdAutorenew, MdSwitchAccount, MdFactCheck, MdSpeed, MdRoute } from "react-icons/md";
 import Yakit from "./yakit/Yakit";
 import Ceza from "./ceza/Ceza";
 import Harcama from "./harcama/Harcama";
@@ -19,10 +19,9 @@ import Servisler from "./Servisler/Servisler";
 import Surucu from "../../vehicle-detail/detail-info/modals/surucu/Surucu.jsx";
 import Ekspertiz from "../../vehicle-detail/detail-info/modals/ekspertiz/Ekspertiz";
 import LokasyonBilgileri from "../../vehicle-detail/detail-info/modals/lokasyon/Surucu.jsx";
-import PlakaDegisimleri from "../../vehicle-detail/detail-info/modals/plaka/PlakaDegisimleri";
 import AksYapilandirma from "../../../LastikYonetimi/LastikIslemleri/Update/EditDrawer.jsx";
 
-const OperationsInfo = ({ ids, selectedRowsData, onRefresh, onPlakaChange }) => {
+const OperationsInfo = ({ ids, selectedRowsData, onRefresh }) => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [drawer, setDrawer] = useState({ visible: false, data: null });
 
@@ -107,11 +106,6 @@ const OperationsInfo = ({ ids, selectedRowsData, onRefresh, onPlakaChange }) => 
             label: t("lokasyonDegisiklikleri"),
             key: "14",
             icon: <MdRoute className="text-info" />,
-          },
-          {
-            label: t("plakaDegisimi"),
-            key: "17",
-            icon: <MdPin className="text-info" />,
           },
           {
             label: t("ekspertiz"),
@@ -315,19 +309,6 @@ const OperationsInfo = ({ ids, selectedRowsData, onRefresh, onPlakaChange }) => 
           />
         );
 
-      case "17":
-        return (
-          <PlakaDegisimleri
-            visible={selectedItem === "17"}
-            onClose={() => {
-              setSelectedItem(null);
-            }}
-            id={ids[0]}
-            plaka={selectedRowsData[0]?.plaka}
-            onPlakaChange={(yeniPlaka) => onPlakaChange?.(ids[0], yeniPlaka)}
-          />
-        );
-
       /*  case "16":
         return (
           <Sil
@@ -367,7 +348,6 @@ OperationsInfo.propTypes = {
   ids: PropTypes.array,
   selectedRowsData: PropTypes.array,
   onRefresh: PropTypes.func,
-  onPlakaChange: PropTypes.func,
 };
 
 export default OperationsInfo;
