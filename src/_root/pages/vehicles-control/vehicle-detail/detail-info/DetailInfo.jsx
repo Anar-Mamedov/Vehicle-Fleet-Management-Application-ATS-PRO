@@ -11,6 +11,7 @@ import {
   LuIdCard,
   LuMapPinned,
   LuPackage,
+  LuRectangleEllipsis,
   LuShieldCheck,
   LuShoppingCart,
   LuUserCog,
@@ -29,12 +30,13 @@ import Kapasite from "./modals/kapasite/Kapasite";
 import Aksesuar from "./modals/aksesuar/Aksesuar";
 import Surucu from "./modals/surucu/Surucu";
 import Lokasyonlar from "./modals/lokasyon/Surucu";
+import PlakaDegisimleri from "./modals/plaka/PlakaDegisimleri";
 // import Lastik from "./modals/lastik/Lastik";
 import AksYapilandirma from "../../../LastikYonetimi/LastikIslemleri/Update/EditDrawer.jsx";
 
 const menuIkonStyle = { fontSize: 16, color: "#94a3b8" };
 
-const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
+const DetailInfo = ({ id, plaka, refreshVehicleData, selectedRowsData }) => {
   const [selectedItem, setSelectedItem] = useState(null);
 
   const items = [
@@ -67,6 +69,11 @@ const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
       label: t("lokasyonDegisiklikleri"),
       key: "13",
       icon: <LuMapPinned style={menuIkonStyle} />,
+    },
+    {
+      label: t("plakaDegisimi"),
+      key: "14",
+      icon: <LuRectangleEllipsis style={menuIkonStyle} />,
     },
 
     {
@@ -157,6 +164,8 @@ const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
         return <Satis visible={selectedItem === "12"} onClose={() => setSelectedItem(null)} id={id} />;
       case "13":
         return <Lokasyonlar visible={selectedItem === "13"} onClose={() => setSelectedItem(null)} id={id} refreshVehicleData={refreshVehicleData} />;
+      case "14":
+        return <PlakaDegisimleri visible={selectedItem === "14"} onClose={() => setSelectedItem(null)} id={id} plaka={plaka} onPlakaChange={() => refreshVehicleData()} />;
       // default:
       //     return null;
     }
@@ -176,6 +185,7 @@ const DetailInfo = ({ id, refreshVehicleData, selectedRowsData }) => {
 
 DetailInfo.propTypes = {
   id: PropTypes.string,
+  plaka: PropTypes.string,
   refreshVehicleData: PropTypes.func,
   selectedRowsData: PropTypes.arrayOf(
     PropTypes.shape({

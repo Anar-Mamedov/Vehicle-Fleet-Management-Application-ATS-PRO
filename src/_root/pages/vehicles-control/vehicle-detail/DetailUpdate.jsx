@@ -58,7 +58,7 @@ import {
 
 const ALWAYS_REQUIRED_FIELDS = ["plaka", "aracTip", "lokasyon", "marka", "model", "yakitTip"];
 
-const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 }) => {
+const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, selectedRows1 }) => {
   const { setPlaka, setAracId, setPrintData } = useContext(PlakaContext);
   const [profile, setProfile] = useState([]);
   const [urls, setUrls] = useState([]);
@@ -254,7 +254,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
       setLoading(true);
       GetVehicleByIdService(selectedId)
         .then((res) => {
-          // Only update driver and location information
+          // Only update driver, location and plate information
           setPrintData((prevData) => ({
             ...prevData,
             surucuId: res.data.surucuId,
@@ -263,6 +263,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
             lokasyon: res.data.lokasyon,
             guncelKm: res.data.guncelKm,
             sonKmGuncellemeTarih: res.data.sonKmGuncellemeTarih,
+            plaka: res.data.plaka,
           }));
 
           // Update only specific fields in the data state
@@ -279,6 +280,16 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
           setValue("surucu", toNullable(res.data.surucu));
           setValue("lokasyonId", toNullableId(res.data.lokasyonId));
           setValue("lokasyon", toNullable(res.data.lokasyon));
+
+          // Plaka, plaka değişimi ekranından değiştiyse karta ve listeye yansıtılır; değişmediyse alana dokunulmaz ki
+          // kullanıcının henüz kaydetmediği değer ezilmesin
+          if (res.data.plaka !== initialPlaka) {
+            setValue("plaka", res.data.plaka);
+            setInitialPlaka(res.data.plaka);
+            setPlaka(res.data.plaka);
+            setDataSource((prevDataSource) => ({ ...prevDataSource, plaka: res.data.plaka }));
+            onPlakaChange?.(res.data.aracId, res.data.plaka);
+          }
         })
         .finally(() => {
           setLoading(false);
@@ -795,7 +806,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, selectedRows1 })
               onChange={setActiveKey}
               items={items}
               tabBarExtraContent={{
-                right: <DetailInfo id={String(selectedId)} refreshVehicleData={refreshVehicleData} selectedRowsData={selectedRows1} />,
+                right: <DetailInfo id={String(selectedId)} plaka={initialPlaka} refreshVehicleData={refreshVehicleData} selectedRowsData={selectedRows1} />,
               }}
             />
           </ConfigProvider>
@@ -846,6 +857,7 @@ DetailUpdate.propTypes = {
   onClose: PropTypes.func.isRequired,
   selectedId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
   onSuccess: PropTypes.func,
+  onPlakaChange: PropTypes.func,
 };
 
 export default DetailUpdate;
