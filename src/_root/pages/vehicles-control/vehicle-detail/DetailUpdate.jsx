@@ -8,7 +8,6 @@ import PropTypes from "prop-types";
 import { PlakaContext } from "../../../../context/plakaSlice";
 import { GetVehicleByIdService, UpdateVehicleService } from "../../../../api/services/vehicles/vehicles/services";
 import { GetPhotosByRefGroupService } from "../../../../api/services/upload/services";
-import { CodeItemValidateService } from "../../../../api/services/code/services";
 import { toNullable, toNullableId } from "../../../../utils/formValueUtils";
 import { showApiHataMesaji, showApiSonucMesaji } from "../../../../utils/apiMesajlari";
 import AxiosInstance from "../../../../api/http";
@@ -17,7 +16,6 @@ import ArsivdenCikar from "../vehicles/components/ContextMenu/components/Arsivde
 import AktifYap from "../vehicles/components/ContextMenu/components/AktifYap";
 import PasifeAl from "../vehicles/components/ContextMenu/components/PasifeAl";
 import PersonalFields from "../../../components/form/personal-fields/PersonalFields";
-import TextInput from "../../../components/form/inputs/TextInput";
 import YanButonluInput from "../../../components/form/inputs/YanButonluInput";
 import SurucuInput from "../../../components/form/inputs/SurucuInput";
 import DatePickerSelectYear from "../../../components/form/inputs/DatePickerSelectYear";
@@ -31,6 +29,7 @@ import ProfilePhoto from "./tabs/ProfilePhoto";
 import AracDurumSeridi from "./components/AracDurumSeridi";
 import AddSurucu from "./detail-info/modals/surucu/AddModalForInput";
 import AddLokasyon from "./detail-info/modals/lokasyon/AddModalForInput";
+import PlakaDegistirModal from "./detail-info/modals/plaka/PlakaDegistirModal";
 import ResimUpload from "./Resim/ResimUpload";
 import DosyaUpload from "../../../components/Dosya/DosyaUpload";
 import DurumTarihcesi from "./DurumTarihce/DurumTarihcesi";
@@ -86,6 +85,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLokasyonModalOpen, setIsLokasyonModalOpen] = useState(false);
+  const [isPlakaModalOpen, setIsPlakaModalOpen] = useState(false);
   // Optional: Local state if needed elsewhere
   const [surucu, setSurucu] = useState("");
   const [surucuId, setSurucuId] = useState(null);
@@ -100,7 +100,6 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
   const [photoUploaded, setPhotoUploaded] = useState(0);
   const [dosyaUploaded, setDosyaUploaded] = useState(0);
 
-  const [isValid, setIsValid] = useState("normal");
   const [initialPlaka, setInitialPlaka] = useState("");
 
   const [mandatoryFields, setMandatoryFields] = useState({});
@@ -281,8 +280,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
           setValue("lokasyonId", toNullableId(res.data.lokasyonId));
           setValue("lokasyon", toNullable(res.data.lokasyon));
 
-          // Plaka, plaka değişimi ekranından değiştiyse karta ve listeye yansıtılır; değişmediyse alana dokunulmaz ki
-          // kullanıcının henüz kaydetmediği değer ezilmesin
+          // Plaka yalnızca plaka değişimi ekranından değişir; değiştiyse karta ve listeye yansıtılır
           if (res.data.plaka !== initialPlaka) {
             setValue("plaka", res.data.plaka);
             setInitialPlaka(res.data.plaka);
@@ -420,29 +418,6 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
   const plakaWatch = watch("plaka");
   const qrCodeValue = selectedId ? `ARAC_ID:${selectedId}${plakaWatch ? `;PLAKA:${plakaWatch}` : ""}` : "ARAC_ID:0";
   const qrFileName = String(plakaWatch || `arac-${selectedId || "qr"}`).replace(/[\\/:*?"<>|]/g, "-");
-
-  useEffect(() => {
-    if (plakaWatch && plakaWatch !== initialPlaka) {
-      const body = {
-        tableName: "Arac",
-        code: plakaWatch,
-      };
-      CodeItemValidateService(body)
-        .then((res) => {
-          if (res.data.status) {
-            setIsValid("error");
-          } else {
-            setIsValid("success");
-          }
-        })
-        .catch((error) => {
-          console.error("Validation error:", error);
-          setIsValid("error");
-        });
-    } else {
-      setIsValid("normal");
-    }
-  }, [plakaWatch, initialPlaka, watch]);
 
   useEffect(() => {
     if (photoUploaded > 0) {
@@ -702,14 +677,6 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
     setDurumTarihceModal(true);
   };
 
-  // Plaka benzersizlik kontrolü: kayıtlıysa kırmızı, boştaysa yeşil kenarlık; değişmediyse kartın kendi kenarlığı
-  let plakaStyle;
-  if (isValid === "error") {
-    plakaStyle = { borderColor: "#dc3545" };
-  } else if (isValid === "success") {
-    plakaStyle = { borderColor: "#23b545" };
-  }
-
   return (
     <Modal
       title={null}
@@ -731,7 +698,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
               <BaslikButonu $ton="mor" icon={<LuQrCode />} onClick={() => setIsQrModalOpen(true)}>
                 {t("qrKod")}
               </BaslikButonu>
-              <BaslikButonu $ton="lacivert" icon={<LuRefreshCw />} onClick={onSubmit} disabled={isValid === "error"} loading={loading}>
+              <BaslikButonu $ton="lacivert" icon={<LuRefreshCw />} onClick={onSubmit} loading={loading}>
                 {t("guncelle")}
               </BaslikButonu>
               <BaslikButonu $ton="koyu" icon={<LuX />} onClick={handleCancel}>
@@ -760,7 +727,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
 
               <AlanGrubu sutun={3}>
                 <FormAlani label={t("plaka")} required={isRequired("plaka")}>
-                  <TextInput name="plaka" required={isRequired("plaka")} style={plakaStyle} />
+                  <SurucuInput name="plaka" readonly={true} required={isRequired("plaka")} onPlusClick={() => setIsPlakaModalOpen(true)} />
                 </FormAlani>
                 <FormAlani label={t("aracTip")} required={isRequired("aracTip")}>
                   <KodIDSelectbox name1="aracTip" kodID={100} isRequired={isRequired("aracTip")} />
@@ -842,6 +809,10 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
       >
         <KmLog selectedRowsData={selectedRows1} setDataStatus={setDataStatus} />
       </Modal>
+
+      {isPlakaModalOpen && (
+        <PlakaDegistirModal aracId={selectedId} mevcutPlaka={initialPlaka} onClose={() => setIsPlakaModalOpen(false)} onChanged={() => refreshVehicleData()} />
+      )}
 
       <Modal title={t("durumTarihcesi")} open={durumTarihceModal} onCancel={() => setDurumTarihceModal(false)} footer={null} width={1200}>
         <DurumTarihcesi selectedId={selectedId} durumTarihceModal={durumTarihceModal} />

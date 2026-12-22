@@ -1,5 +1,5 @@
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import i18next from "i18next";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import DetailUpdate from "../DetailUpdate";
@@ -14,10 +14,6 @@ vi.mock("../../../../../api/services/upload/services", async (importOriginal) =>
   ...(await importOriginal()),
   GetPhotosByRefGroupService: vi.fn().mockResolvedValue({ data: [] }),
 }));
-vi.mock("../../../../../api/services/code/services", async (importOriginal) => ({
-  ...(await importOriginal()),
-  CodeItemValidateService: vi.fn().mockResolvedValue({ data: { status: false } }),
-}));
 vi.mock("../../../../../api/http", () => ({ default: { get: vi.fn().mockResolvedValue({ data: {} }), post: vi.fn().mockResolvedValue({ data: {} }) } }));
 
 // Detay menüsü yerine kartın verdiği plakayı ve yenileme çağrısını denetleyen düğme
@@ -25,6 +21,15 @@ vi.mock("../detail-info/DetailInfo", () => ({
   default: ({ plaka, refreshVehicleData }) => (
     <button type="button" onClick={() => refreshVehicleData()}>
       {`yenile:${plaka}`}
+    </button>
+  ),
+}));
+
+// Plaka Değiştir penceresi yerine, hangi araç ve plakayla açıldığını gösteren ve değişikliği bildiren düğme
+vi.mock("../detail-info/modals/plaka/PlakaDegistirModal", () => ({
+  default: ({ aracId, mevcutPlaka, onChanged }) => (
+    <button type="button" onClick={() => onChanged()}>
+      {`plaka-degistir:${aracId}:${mevcutPlaka}`}
     </button>
   ),
 }));
@@ -91,14 +96,27 @@ describe("araç kartında plaka yenileme", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("plaka değişmediyse alandaki kaydedilmemiş değeri ezmez", async () => {
+  it("plaka değişmediyse listeyi güncellemez", async () => {
     const { onPlakaChange } = await renderKart();
-    fireEvent.change(plakaAlani(), { target: { value: YENI_PLAKA } });
     GetVehicleByIdService.mockResolvedValueOnce(arac(ESKI_PLAKA));
     fireEvent.click(screen.getByText(`yenile:${ESKI_PLAKA}`));
 
     await waitFor(() => expect(GetVehicleByIdService).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(plakaAlani()).toHaveValue(YENI_PLAKA));
+    await waitFor(() => expect(plakaAlani()).toHaveValue(ESKI_PLAKA));
     expect(onPlakaChange).not.toHaveBeenCalled();
+  });
+
+  it("plaka elle yazılmaz, alandaki + plaka değiştirme penceresini açar ve değişiklik karta yansır", async () => {
+    const { onPlakaChange } = await renderKart();
+    expect(plakaAlani()).toHaveAttribute("readonly");
+    expect(screen.queryByText(/^plaka-degistir/)).not.toBeInTheDocument();
+
+    fireEvent.click(within(plakaAlani().parentElement).getByLabelText("plus"));
+    GetVehicleByIdService.mockResolvedValueOnce(arac(YENI_PLAKA));
+    fireEvent.click(screen.getByText(`plaka-degistir:123:${ESKI_PLAKA}`));
+
+    expect(await screen.findByText(`plaka-degistir:123:${YENI_PLAKA}`)).toBeInTheDocument();
+    expect(plakaAlani()).toHaveValue(YENI_PLAKA);
+    expect(onPlakaChange).toHaveBeenCalledWith(123, YENI_PLAKA);
   });
 });
