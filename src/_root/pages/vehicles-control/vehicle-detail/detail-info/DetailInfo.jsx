@@ -71,7 +71,7 @@ const DetailInfo = ({ id, plaka, refreshVehicleData, selectedRowsData }) => {
       icon: <LuMapPinned style={menuIkonStyle} />,
     },
     {
-      label: t("plakaDegisimi"),
+      label: t("plakaDegisimleri"),
       key: "14",
       icon: <LuRectangleEllipsis style={menuIkonStyle} />,
     },

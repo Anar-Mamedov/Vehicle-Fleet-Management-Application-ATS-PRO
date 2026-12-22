@@ -2181,6 +2181,7 @@
   "ozelAlan11": "Custom Field 11",
   "ozelAlan12": "Custom Field 12",
   "plakaDegisimi": "Plate Change",
+  "plakaDegisimleri": "Plate Changes",
   "plakaDegisimListesi": "Plate Change List",
   "plakaDegisimListesiAciklama": "The vehicle's plate history is listed; the change is made from the selected record.",
   "plakaDegisimAramaPlaceholder": "Search by plate, reason or user",
