@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Table, Button, Modal, Checkbox, Input, Pagination, Spin, Typography, Tag, message } from "antd";
-import { HolderOutlined, SearchOutlined, MenuOutlined, ExportOutlined } from "@ant-design/icons";
+import { HolderOutlined, SearchOutlined, MenuOutlined } from "@ant-design/icons";
 import { DndContext, useSensor, useSensors, PointerSensor, KeyboardSensor } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates, arrayMove, useSortable, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -944,7 +944,6 @@ const OperasyonListesi = ({ onStatisticsRefresh, onTotalCountChange }) => {
               fileName="Operasyon_Listesi.xlsx"
               sheetName={t("operasyonListesi")}
               formatCellValue={formatExcelCellValue}
-              buttonProps={{ icon: <ExportOutlined />, children: t("disariAktar") }}
             />
             <ContextMenu selectedRows={selectedRows} refreshTableData={refreshTableData} />
             <AddModal onRefresh={refreshTableData} />
