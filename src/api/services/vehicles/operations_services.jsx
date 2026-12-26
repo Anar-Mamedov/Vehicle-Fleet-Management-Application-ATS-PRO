@@ -175,6 +175,11 @@ export const GetAccidentsListService = async (search, page, data) => {
   return await http.get(`/Accident/GetAccidentsList?page=${page}&parameter=${search}`, data);
 };
 
+// Harcama raporu; liste ile aynı filtre gövdesini alır, sayfalama olmadan tüm kayıtları doğrudan dizi olarak döner
+export const GetExpensesReportService = async (search, data) => {
+  return await http.post(`/Expenses/GetExpensesReport?parameter=${encodeURIComponent(search)}`, data);
+};
+
 export const GetAccidentsReportService = async (search, data) => {
   return await http.post(`/Accident/GetAccidentsReport?parameter=${encodeURIComponent(search)}`, data);
 };
