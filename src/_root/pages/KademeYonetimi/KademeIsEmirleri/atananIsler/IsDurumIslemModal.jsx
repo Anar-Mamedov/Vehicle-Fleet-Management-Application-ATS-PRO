@@ -9,10 +9,11 @@ import useTekGonderim from "../../../../../hooks/useTekGonderim";
 import Textarea from "../../../../components/form/inputs/Textarea";
 import FormField from "../../KademeTanimlari/components/FormField";
 import { cardStyle, hintStyle } from "../../KademeTanimlari/components/uiStyles";
+import { ONAY_TIPI } from "../../../SistemAyarlari/OnaylamaIslemleri/onayDetaylari";
 import { getDolguButonStyle } from "../../components/islemButonStyles";
 import DurumTag from "../components/DurumTag";
 import useOnayAktif from "../hooks/useOnayAktif";
-import { IS_ISLEMI, ONAY_TANIMI, getIsDurumTanimi, getIsIslemleri, getIsKartiKilitMesajKey, isMalzemeTalebiAcik } from "../constants";
+import { IS_ISLEMI, getIsDurumTanimi, getIsIslemleri, getIsKartiKilitMesajKey, isMalzemeTalebiAcik } from "../constants";
 import { getIsKartiDurumBilgisi, updateIsDurumu } from "./isDurumuGuncelle";
 
 // Ant Design karakter sayacını metin alanının altına taşırdığı için alanın altında yer bırakılır
@@ -99,7 +100,7 @@ const IsDurumIslemModal = ({ open, islem, isId, onClose, onSaved }) => {
   const { gonderiliyor: saving, gonder, kilidiAc } = useTekGonderim();
   const [bilgi, setBilgi] = useState(null);
   const [acikTalepSayisi, setAcikTalepSayisi] = useState(0);
-  const onayAktif = useOnayAktif(ONAY_TANIMI.IS_TAMAMLAMA, open && islem === IS_ISLEMI.BITIR);
+  const onayAktif = useOnayAktif(ONAY_TIPI.IS_TAMAMLAMA, open && islem === IS_ISLEMI.BITIR);
 
   const methods = useForm({ defaultValues: { aciklama: null } });
   const { control, handleSubmit, reset } = methods;

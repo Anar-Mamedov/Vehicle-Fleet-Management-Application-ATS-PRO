@@ -250,12 +250,6 @@ export const isMalzemeTalebiDuzenlenebilir = (durum) => [MALZEME_TALEP_DURUM.ONA
 export const isMalzemeTalebiAcik = (durum) =>
   [MALZEME_TALEP_DURUM.ONAYLANDI, MALZEME_TALEP_DURUM.ONAY_BEKLIYOR, MALZEME_TALEP_DURUM.KISMI_TESLIM_EDILDI].includes(Number(durum));
 
-// Onay Ayarları ekranındaki onay türlerinin tanım anahtarları (ApprovalSettings tanim alanı)
-export const ONAY_TANIMI = {
-  IS_TAMAMLAMA: "isTamamlamaOnayi",
-  MALZEME_TALEP: "malzemeTalepOnayi",
-};
-
 // Tek alanda gelen tarih + saat değerini (ör. talepTarih) ekranda "tarih saat" olarak gösterir
 export const formatTarihSaatDegeri = (value) => {
   const tarih = formatDateByLocale(value);

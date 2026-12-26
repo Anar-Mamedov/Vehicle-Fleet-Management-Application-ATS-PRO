@@ -29,6 +29,12 @@ vi.mock("../../../../../api/services/onay/services", () => ({
 
 const IS_ID = 42;
 
+// Gerçek yanıttaki gibi: tanim kullanıcının dilinde metin, tür onayTipId ile ayrılır
+const getOnayAyarlari = (isTamamlamaAktif) => [
+  { onayTipId: 1, tanim: "Lokasyon Transferi", onayAktif: !isTamamlamaAktif },
+  { onayTipId: 3, tanim: "İş Tamamlama Onayı", onayAktif: isTamamlamaAktif },
+];
+
 const KART = {
   siraNo: IS_ID,
   isNo: "IS-001",
@@ -76,7 +82,7 @@ describe("IsDurumIslemModal", () => {
     GetServiceWorkCardByIdService.mockResolvedValue({ data: KART });
     GetVehicleServiceByIdService.mockResolvedValue({ data: { durumBilgisi: DURUM.DEVAM_EDIYOR } });
     GetMaterialRequestListByServiceIdService.mockResolvedValue({ data: [] });
-    GetApprovalSettingsListService.mockResolvedValue({ data: [{ tanim: "isTamamlamaOnayi", onayAktif: true }] });
+    GetApprovalSettingsListService.mockResolvedValue({ data: getOnayAyarlari(true) });
     UpdateServiceWorkCardService.mockResolvedValue({ data: { statusCode: 200 } });
     UpdateServiceWorkCardStatusService.mockResolvedValue({ data: { statusCode: 200 } });
   });
@@ -113,11 +119,19 @@ describe("IsDurumIslemModal", () => {
   });
 
   it("iş tamamlama onayı pasifse Bitir doğrudan tamamlanacağını anlatır", async () => {
-    GetApprovalSettingsListService.mockResolvedValue({ data: [{ tanim: "isTamamlamaOnayi", onayAktif: false }] });
+    GetApprovalSettingsListService.mockResolvedValue({ data: getOnayAyarlari(false) });
     modaliAc(IS_ISLEMI.BITIR);
 
     expect(await screen.findByText("atananIsiBitirOnaysizBilgi")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "isiBitir" })).toBeInTheDocument();
+  });
+
+  it("onay ayarı okunamazsa Bitir iki sonucu da anlatan metni gösterir", async () => {
+    GetApprovalSettingsListService.mockRejectedValue(new Error("ağ hatası"));
+    modaliAc(IS_ISLEMI.BITIR);
+
+    expect(await screen.findByText(KART.isTanim)).toBeInTheDocument();
+    expect(screen.getByText("atananIsiBitirBilgi")).toBeInTheDocument();
   });
 
   it("iptalde işe bağlı açık malzeme taleplerini uyarır ve 13 gönderir", async () => {
