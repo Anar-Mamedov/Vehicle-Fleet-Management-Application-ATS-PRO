@@ -5,6 +5,7 @@ import { Input, Select, Spin } from "antd";
 import styled from "styled-components";
 import { t } from "i18next";
 import { GetServiceWorkCardsByServiceIdService } from "../../api/services/isEmri/services";
+import { IS_DURUM } from "../pages/KademeYonetimi/KademeIsEmirleri/constants";
 
 const StyledSelect = styled(Select)`
   @media (min-width: 600px) {
@@ -25,7 +26,7 @@ const StyledDiv = styled.div`
   }
 `;
 
-// Yalnızca verilen iş emrine atanmış işler arasından seçim yaptırır.
+// Yalnızca verilen iş emrine atanmış işler arasından seçim yaptırır; iptal edilen işler listede görünür ama seçilemez.
 // name1 = iş tanımı, `${name1}ID` = atanan işin siraNo'su.
 export default function AtananIsSelectbox({ name1, isEmriId, isRequired, placeholder, onChange }) {
   const {
@@ -77,6 +78,7 @@ export default function AtananIsSelectbox({ name1, isEmriId, isRequired, placeho
               value: item.siraNo,
               label: item.isTanim,
               personelIsim: item.personelIsim,
+              disabled: Number(item.durum) === IS_DURUM.IPTAL_EDILDI,
             }))}
             optionRender={(option) => (
               <div className="flex flex-col">
