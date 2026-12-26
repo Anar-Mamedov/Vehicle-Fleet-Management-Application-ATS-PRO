@@ -106,14 +106,15 @@ export const getKayitKontrolValues = (kayit, sablon) => {
   };
 };
 
-// Cevaplanmış sayılan madde: sonuç seçilmiş, ek cevap alanı varsa doldurulmuş
+// Cevaplanmış sayılan madde: sonuç (Uygun / Uygun Değil / Uygulanmaz) her maddede seçilmiş olmalıdır.
+// madde.zorunlu yalnızca ek cevap alanının (Cevap) doldurulmasını zorunlu kılar.
 const isSonucCevaplandi = (madde, sonuc) => {
   if (!sonuc?.durum) return false;
   const cevapAlani = getCevapAlani(madde);
-  return !cevapAlani || !isBos(cevapToApi(cevapAlani, sonuc));
+  return !madde.zorunlu || !cevapAlani || !isBos(cevapToApi(cevapAlani, sonuc));
 };
 
-// Tamamlamayı bekleten eksikler: zorunlu üst alanlar, cevaplanmamış zorunlu maddeler ve açıklamasız "Uygun Değil" sonuçları
+// Tamamlamayı bekleten eksikler: zorunlu üst alanlar, cevaplanmamış maddeler ve açıklamasız "Uygun Değil" sonuçları
 export const getKontrolEksikleri = (values, sablon) => {
   const ustAlanEksikleri = [values?.plakaID, values?.surucuID, Number(values?.km) > 0 ? values.km : null, values?.lokasyonId].filter((value) => !value).length;
   const sonuclar = Array.isArray(values?.sonuclar) ? values.sonuclar : [];
@@ -121,7 +122,7 @@ export const getKontrolEksikleri = (values, sablon) => {
   const maddeEksikleri = getSablonMaddeleri(sablon).reduce((toplam, madde, index) => {
     const sonuc = sonuclar[index];
     let eksik = 0;
-    if (madde.zorunlu && !isSonucCevaplandi(madde, sonuc)) eksik += 1;
+    if (!isSonucCevaplandi(madde, sonuc)) eksik += 1;
     if (Number(sonuc?.durum) === SONUC_DURUM.UYGUN_DEGIL && isBos(String(sonuc?.aciklama ?? "").trim())) eksik += 1;
     return toplam + eksik;
   }, 0);

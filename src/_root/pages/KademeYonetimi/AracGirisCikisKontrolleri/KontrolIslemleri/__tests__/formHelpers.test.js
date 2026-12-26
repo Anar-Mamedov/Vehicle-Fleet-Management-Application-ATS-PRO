@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
 import { CEVAP_TIPI } from "../../FormSablonlari/constants";
 import { CEVAP_ALANI, KAYIT_DURUM, SONUC_CEVAPLARI, SONUC_DURUM, buildKontrolFiltreleri, getCevapAlani, getSabitCevapOptions, isSabitCevapAlani } from "../../kontrolKaydi";
-import { buildKontrolBody, buildUygunsuzlukGuncellemeBody, getAracSecimDegerleri, getKayitKontrolValues, getKontrolEksikleri, getYeniKontrolValues } from "../formHelpers";
+import { buildKontrolBody, buildUygunsuzlukGuncellemeBody, getAracSecimDegerleri, getCevaplananMaddeSayisi, getKayitKontrolValues, getKontrolEksikleri, getYeniKontrolValues } from "../formHelpers";
 
 const UYGUN_DEGIL_CEVABI = SONUC_CEVAPLARI[SONUC_DURUM.UYGUN_DEGIL];
 
@@ -110,16 +110,51 @@ describe("getAracSecimDegerleri", () => {
 });
 
 describe("getKontrolEksikleri", () => {
-  it("zorunlu üst alanları, cevaplanmamış zorunlu maddeleri ve açıklamasız Uygun Değil sonuçlarını sayar", () => {
-    const values = getYeniKontrolValues(sablon);
-    expect(getKontrolEksikleri(values, sablon)).toBe(4);
+  const ustAlanlar = { plakaID: 12, surucuID: 8, km: 1000 };
 
-    Object.assign(values, { plakaID: 12, surucuID: 8, km: 1000 });
-    values.sonuclar[0].durum = SONUC_DURUM.UYGUN_DEGIL;
+  it("zorunlu üst alanları ve sonucu seçilmemiş tüm maddeleri (isteğe bağlı olanlar dahil) sayar", () => {
+    const values = getYeniKontrolValues(sablon);
+    expect(getKontrolEksikleri(values, sablon)).toBe(6);
+
+    Object.assign(values, ustAlanlar);
+    expect(getKontrolEksikleri(values, sablon)).toBe(3);
+
+    values.sonuclar.forEach((sonuc) => {
+      sonuc.durum = SONUC_DURUM.UYGUN;
+    });
+    expect(getKontrolEksikleri(values, sablon)).toBe(0);
+  });
+
+  it("isteğe bağlı Cevap doldurulsa da sonuç seçilmemişse madde eksik kalır", () => {
+    const values = { ...getYeniKontrolValues(sablon), ...ustAlanlar };
+    values.sonuclar[0].durum = SONUC_DURUM.UYGUN;
+    values.sonuclar[1].cevap = 45;
+    values.sonuclar[2].durum = SONUC_DURUM.UYGULANMAZ;
+
+    expect(getKontrolEksikleri(values, sablon)).toBe(1);
+    expect(getCevaplananMaddeSayisi(values, sablon)).toBe(2);
+  });
+
+  it("Uygun Değil açıklaması, Cevap isteğe bağlı olsa da zorunludur", () => {
+    const values = { ...getYeniKontrolValues(sablon), ...ustAlanlar };
+    values.sonuclar.forEach((sonuc) => {
+      sonuc.durum = SONUC_DURUM.UYGUN;
+    });
+    values.sonuclar[1].durum = SONUC_DURUM.UYGUN_DEGIL;
     expect(getKontrolEksikleri(values, sablon)).toBe(1);
 
-    values.sonuclar[0].aciklama = "Hasarlı";
+    values.sonuclar[1].aciklama = "Seviye düşük";
     expect(getKontrolEksikleri(values, sablon)).toBe(0);
+  });
+
+  it("zorunlu maddede Cevap boşsa eksik sayar", () => {
+    const zorunluCevapSablonu = { ...sablon, checkListItems: [{ ...sablon.checkListItems[1], zorunlu: true }] };
+    const values = { ...getYeniKontrolValues(zorunluCevapSablonu), ...ustAlanlar };
+    values.sonuclar[0].durum = SONUC_DURUM.UYGUN;
+    expect(getKontrolEksikleri(values, zorunluCevapSablonu)).toBe(1);
+
+    values.sonuclar[0].cevap = 0;
+    expect(getKontrolEksikleri(values, zorunluCevapSablonu)).toBe(0);
   });
 });
 

@@ -52,8 +52,8 @@ CevapAlani.propTypes = {
   name: PropTypes.string.isRequired,
 };
 
-// Kontrol formundaki tek madde: sonuç düğmeleri (Uygun / Uygun Değil / Uygulanamaz), cevap tipine göre ek cevap alanı,
-// "Uygun Değil" seçilince zorunlu uygunsuzluk açıklaması
+// Kontrol formundaki tek madde: her maddede zorunlu sonuç düğmeleri (Uygun / Uygun Değil / Uygulanmaz), cevap tipine göre
+// ek cevap alanı (madde.zorunlu ise zorunlu), "Uygun Değil" seçilince zorunlu uygunsuzluk açıklaması
 const KontrolMaddesiSatiri = ({ madde, index }) => {
   const { control } = useFormContext();
   const durum = useWatch({ control, name: `sonuclar.${index}.durum` });
@@ -67,7 +67,7 @@ const KontrolMaddesiSatiri = ({ madde, index }) => {
           <span style={hintStyle}>{sira}</span>
           <span style={{ fontSize: "14px", color: "#141414" }}>
             {madde.maddeAdi}
-            {madde.zorunlu && <span style={{ color: "#ff4d4f" }}> *</span>}
+            <span style={{ color: "#ff4d4f" }}> *</span>
           </span>
           {madde.kritik && (
             <Tag color="red" style={{ margin: 0 }}>
