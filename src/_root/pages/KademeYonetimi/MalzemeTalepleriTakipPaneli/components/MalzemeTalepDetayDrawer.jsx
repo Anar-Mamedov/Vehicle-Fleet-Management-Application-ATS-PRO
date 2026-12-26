@@ -27,7 +27,8 @@ Alan.propTypes = {
   span: PropTypes.number,
 };
 
-// Malzeme talebinin salt okunur detayı (GetMaterialRequestItemById); plaka, ünvan ve fotoğraf detayda olmadığı için liste satırından okunur
+// Malzeme talebinin salt okunur detayı (GetMaterialRequestItemById); plaka, ünvan ve fotoğraf detayda olmadığı için liste satırından okunur.
+// onIsEmriAc / onTeslimEt verilmezse (ör. Onaylama İşlemleri) ilgili düğme gösterilmez.
 const MalzemeTalepDetayDrawer = ({ open, satir, yenilemeAnahtari, onClose, onIsEmriAc, onTeslimEt }) => {
   const [loading, setLoading] = useState(false);
   const [talep, setTalep] = useState(null);
@@ -82,7 +83,7 @@ const MalzemeTalepDetayDrawer = ({ open, satir, yenilemeAnahtari, onClose, onIsE
   const extra = (
     <div className="flex" style={{ gap: "8px", alignItems: "center" }}>
       {durum ? <DurumTag durum={durum} getTanim={getMalzemeTalepDurumTanimi} /> : null}
-      {satir?.servisSiraNo ? (
+      {onIsEmriAc && satir?.servisSiraNo ? (
         <Button size="small" icon={<ExportOutlined />} onClick={() => onIsEmriAc(satir)}>
           {t("isEmrineGit")}
         </Button>
@@ -95,7 +96,7 @@ const MalzemeTalepDetayDrawer = ({ open, satir, yenilemeAnahtari, onClose, onIsE
       <Button className="btn btn-min cancel-btn" onClick={closeDrawer}>
         {t("kapat")}
       </Button>
-      {satir && isMalzemeTeslimEdilebilir(durum) && (
+      {onTeslimEt && satir && isMalzemeTeslimEdilebilir(durum) && (
         <Button className="btn btn-min primary-btn" onClick={() => onTeslimEt(satir)}>
           {t("teslimEt")}
         </Button>
@@ -123,7 +124,7 @@ const MalzemeTalepDetayDrawer = ({ open, satir, yenilemeAnahtari, onClose, onIsE
         <span style={sectionTitleStyle}>{t("talepVeIsEmriBilgileri")}</span>
         <div className="grid" style={{ ...cardStyle, padding: "14px 16px", rowGap: "14px", columnGap: "16px", marginBottom: "24px", backgroundColor: "#fafafa" }}>
           <Alan label={t("isEmriNo")}>
-            {kayit.servisNo && satir?.servisSiraNo ? (
+            {onIsEmriAc && kayit.servisNo && satir?.servisSiraNo ? (
               <a role="link" tabIndex={0} onClick={() => onIsEmriAc(satir)} onKeyDown={(e) => e.key === "Enter" && onIsEmriAc(satir)}>
                 {kayit.servisNo}
               </a>
@@ -174,8 +175,8 @@ MalzemeTalepDetayDrawer.propTypes = {
   satir: PropTypes.object,
   yenilemeAnahtari: PropTypes.number,
   onClose: PropTypes.func.isRequired,
-  onIsEmriAc: PropTypes.func.isRequired,
-  onTeslimEt: PropTypes.func.isRequired,
+  onIsEmriAc: PropTypes.func,
+  onTeslimEt: PropTypes.func,
 };
 
 export default MalzemeTalepDetayDrawer;
