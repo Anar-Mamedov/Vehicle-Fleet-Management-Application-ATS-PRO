@@ -7,6 +7,9 @@ import { CSS } from "@dnd-kit/utilities";
 import { Resizable } from "react-resizable";
 import "./ResizeStyle.css";
 import AxiosInstance from "../../../../api/http";
+import { GetExpensesReportService } from "../../../../api/services/vehicles/operations_services";
+import { getApiMesaji } from "../../../../utils/apiMesajlari";
+import ExcelExportButton from "../../../components/ExcelExportButton";
 import { FormProvider, useForm } from "react-hook-form";
 import styled from "styled-components";
 import ContextMenu from "./components/ContextMenu/ContextMenu";
@@ -597,6 +600,25 @@ const Sigorta = ({ seferId = null, isSefer = false, tableHeight = null, selected
   }, []);
   // filtreleme işlemi için kullanılan useEffect son
 
+  // Rapor kayıt dizisi döner; hata yanıtı dizi yerine { status: false, message } nesnesidir ve backend'in mesajı gösterilir
+  const requestExcelReport = async () => {
+    let response;
+
+    try {
+      response = await GetExpensesReportService(searchTerm, body.filters?.customfilter || {});
+    } catch (error) {
+      throw Object.assign(new Error("Expense report request failed."), { userMessage: getApiMesaji(error) });
+    }
+
+    if (!Array.isArray(response?.data)) {
+      throw Object.assign(new Error("Expense report response is not a list."), { userMessage: getApiMesaji(response) });
+    }
+
+    return response;
+  };
+
+  const formatExcelCellValue = (value, row, column) => (column.dataIndex === "tarih" ? formatDate(value) : value);
+
   return (
     <>
       <ConfigProvider locale={currentLocale}>
@@ -771,6 +793,13 @@ const Sigorta = ({ seferId = null, isSefer = false, tableHeight = null, selected
                 {/* Other toolbar components */}
               </div>
               <div style={{ display: "flex", gap: "10px" }}>
+                <ExcelExportButton
+                  request={requestExcelReport}
+                  columns={filteredColumns}
+                  fileName="Harcamalar_Listesi.xlsx"
+                  sheetName={t("harcamalar")}
+                  formatCellValue={formatExcelCellValue}
+                />
                 <ContextMenu selectedRows={selectedRows} refreshTableData={refreshTableData} />
                 <AddModal selectedLokasyonId={selectedRowKeys[0]} onRefresh={refreshTableData} />
               </div>
