@@ -1779,5 +1779,10 @@
   "neden": "Səbəb",
   "nedenSeciniz": "Səbəb seçin",
   "kademeyeAktar": "Kademeyə ötür",
-  "servisTanimiSeciniz": "Servis təsvirini seçin"
+  "servisTanimiSeciniz": "Servis təsvirini seçin",
+  "harcamaTuru": "Xərc növü",
+  "filtreEkle": "Filtr əlavə et",
+  "yeniFiltre": "Yeni filtr",
+  "baslangicTarihi": "Başlanğıc tarixi",
+  "bitisTarihi": "Bitmə tarixi"
 }

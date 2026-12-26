@@ -1370,5 +1370,10 @@
   "neden": "Причина",
   "nedenSeciniz": "Выберите причину",
   "kademeyeAktar": "Передать в мастерскую",
-  "servisTanimiSeciniz": "Выберите описание сервиса"
+  "servisTanimiSeciniz": "Выберите описание сервиса",
+  "harcamaTuru": "Тип расхода",
+  "filtreEkle": "Добавить фильтр",
+  "yeniFiltre": "Новый фильтр",
+  "baslangicTarihi": "Дата начала",
+  "bitisTarihi": "Дата окончания"
 }

@@ -1,20 +1,19 @@
 import { CloseOutlined, FilterOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button, Col, Drawer, Row, Typography, Select, Space, Input, DatePicker } from "antd";
-import React, { useEffect, useState } from "react";
+import { Button, Col, Drawer, Row, Typography, Select, Space } from "antd";
+import React, { useEffect, useRef, useState } from "react";
+import PropTypes from "prop-types";
 import styled from "styled-components";
+import { useFormContext } from "react-hook-form";
+import { t } from "i18next";
+import { CodeControlService, CustomCodeControlService } from "../../../../../../api/service";
+import { showApiHataMesaji } from "../../../../../../utils/apiMesajlari";
+import { filterOptionByLabel } from "../../../../../../utils/searchUtils";
+import DateInput from "../../../../../components/form/date/DateInput";
+import LokasyonTable from "../../../../../components/LokasyonTable";
+import { buildHarcamaFiltresi } from "./harcamaFiltresi";
 import "./style.css";
-import { Controller, useFormContext } from "react-hook-form";
-import dayjs from "dayjs";
-import "dayjs/locale/tr"; // For Turkish locale
-import weekOfYear from "dayjs/plugin/weekOfYear";
-import advancedFormat from "dayjs/plugin/advancedFormat";
 
-dayjs.extend(weekOfYear);
-dayjs.extend(advancedFormat);
-
-dayjs.locale("tr"); // use Turkish locale
-
-const { Text, Link } = Typography;
+const { Text } = Typography;
 
 const StyledCloseOutlined = styled(CloseOutlined)`
   svg {
@@ -34,168 +33,131 @@ const CloseButton = styled.div`
   cursor: pointer;
 `;
 
+const HARCAMA_TURU_KOD_ID = 204;
+const LOKASYON_ALANI = "lokasyonIds";
+
+// Filtre alanları API gövdesindeki ID dizilerinin adlarıdır; etiketler çeviri anahtarıdır
+const FILTRE_ALANLARI = [
+  { value: "aracIds", labelKey: "plaka" },
+  { value: "surucuIds", labelKey: "surucu" },
+  { value: LOKASYON_ALANI, labelKey: "lokasyon" },
+  { value: "harcamaTuruKodIds", labelKey: "harcamaTuru" },
+];
+
+// Lokasyon ağaç tablosundan seçildiği için burada yer almaz
+const SECENEK_YUKLEYICILERI = {
+  aracIds: async () => {
+    const response = await CustomCodeControlService("Vehicle/GetVehiclePlates");
+    return response.data.map((item) => ({ value: item.aracId, label: item.plaka }));
+  },
+  surucuIds: async () => {
+    const response = await CustomCodeControlService("Driver/GetDriverListForSelectInput");
+    return response.data.map((item) => ({ value: item.surucuId, label: item.isim }));
+  },
+  harcamaTuruKodIds: async () => {
+    const response = await CodeControlService(HARCAMA_TURU_KOD_ID);
+    return response.data.map((item) => ({ value: item.siraNo, label: item.codeText }));
+  },
+};
+
 export default function CustomFilter({ onSubmit }) {
-  const {
-    control,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useFormContext();
+  const { watch, getValues } = useFormContext();
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState([]);
-  const [newObjectsAdded, setNewObjectsAdded] = useState(false);
-  const [filtersExist, setFiltersExist] = useState(false);
-  const [inputValues, setInputValues] = useState({});
-  const [filters, setFilters] = useState({});
-  const [filterValues, setFilterValues] = useState({});
-  const [isInitialMount, setIsInitialMount] = useState(true);
+  const [secenekler, setSecenekler] = useState({});
 
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
+  const startDate = watch("startDate");
+  const endDate = watch("endDate");
+  const isFilterApplied = rows.length > 0 || Boolean(startDate) || Boolean(endDate);
 
-  const startDateSelected = watch("startDate");
-  const endDateSelected = watch("endDate");
-
-  useEffect(() => {
-    if (isInitialMount) {
-      setIsInitialMount(false);
-      return;
-    }
-
-    if (startDateSelected === null) {
-      setStartDate(null);
-    } else {
-      setStartDate(dayjs(startDateSelected));
-    }
-    if (endDateSelected === null) {
-      setEndDate(null);
-    } else {
-      setEndDate(dayjs(endDateSelected));
-    }
-  }, [startDateSelected, endDateSelected, isInitialMount]);
-
-  useEffect(() => {
-    if (isInitialMount) return;
-
-    // Always submit after initial mount when dates change (including null)
-    handleSubmit();
-  }, [startDate, endDate]);
-
-  // Create a state variable to store selected values for each row
-  const [selectedValues, setSelectedValues] = useState({});
-
-  // Tarih seçimi yapıldığında veya filtreler eklenip kaldırıldığında düğmenin stilini değiştirmek için bir durum
-  const isFilterApplied = newObjectsAdded || filtersExist || startDate || endDate;
-
-  const handleSelectChange = (value, rowId) => {
-    setSelectedValues((prevSelectedValues) => ({
-      ...prevSelectedValues,
-      [rowId]: value,
-    }));
+  const applyFilters = (filterRows) => {
+    onSubmit(buildHarcamaFiltresi(filterRows, getValues("startDate"), getValues("endDate")));
   };
 
-  const showDrawer = () => {
-    setOpen(true);
+  // Tarih, çekmeceden ya da araç çubuğundaki zaman aralığından değişince liste hemen yenilenir.
+  // Anahtar karşılaştırması ilk açılışta (tarih boşken) gereksiz ikinci isteği önler.
+  const tarihAnahtari = [startDate, endDate].map((tarih) => tarih?.valueOf() ?? "").join("|");
+  const uygulananTarihRef = useRef(tarihAnahtari);
+
+  useEffect(() => {
+    if (uygulananTarihRef.current === tarihAnahtari) return;
+    uygulananTarihRef.current = tarihAnahtari;
+    onSubmit(buildHarcamaFiltresi(rows, getValues("startDate"), getValues("endDate")));
+  }, [tarihAnahtari, rows, onSubmit, getValues]);
+
+  const updateRow = (rowId, values) => {
+    setRows((prevRows) => prevRows.map((row) => (row.id === rowId ? { ...row, ...values } : row)));
   };
 
-  const onClose = () => {
-    setOpen(false);
+  const handleFilterTypeChange = async (alan, rowId) => {
+    updateRow(rowId, { alan, degerler: [] });
+
+    const secenekleriYukle = SECENEK_YUKLEYICILERI[alan];
+    if (!secenekleriYukle || secenekler[alan]) return;
+
+    try {
+      const yeniSecenekler = await secenekleriYukle();
+      setSecenekler((prev) => ({ ...prev, [alan]: yeniSecenekler }));
+    } catch (error) {
+      showApiHataMesaji(error);
+    }
+  };
+
+  const handleLokasyonChange = (secim, rowId) => {
+    updateRow(rowId, { degerler: (secim || []).map((lokasyon) => lokasyon.locationId) });
   };
 
   const handleSubmit = () => {
-    // Combine selected values, input values for each row, and date range
-    const filterData = rows.reduce((acc, row) => {
-      const selectedValue = selectedValues[row.id] || "";
-      const inputValue = inputValues[`input-${row.id}`] || "";
-      if (selectedValue && inputValue) {
-        acc[selectedValue] = inputValue;
-      }
-      return acc;
-    }, {});
-
-    // Add date range to the filterData object if dates are selected
-    if (startDate) {
-      filterData.baslangicTarih = startDate.format("YYYY-MM-DD");
-    }
-    if (endDate) {
-      filterData.bitisTarih = endDate.format("YYYY-MM-DD");
-    }
-
-    console.log(filterData);
-    // You can now submit or process the filterData object as needed.
-    onSubmit(filterData);
+    applyFilters(rows);
     setOpen(false);
   };
 
-  const handleCancelClick = (rowId) => {
-    setFilters({});
-    setRows((prevRows) => prevRows.filter((row) => row.id !== rowId));
-
-    const filtersRemaining = rows.length > 1;
-    setFiltersExist(filtersRemaining);
-    if (!filtersRemaining) {
-      setNewObjectsAdded(false);
-    }
-    onSubmit("");
-  };
-
-  const handleInputChange = (e, rowId) => {
-    setInputValues((prevInputValues) => ({
-      ...prevInputValues,
-      [`input-${rowId}`]: e.target.value,
-    }));
+  // Yalnızca kaldırılan satırın filtresi düşer; diğer satırlar ve tarih aralığı geçerli kalır
+  const handleRemoveRow = (rowId) => {
+    const kalanSatirlar = rows.filter((row) => row.id !== rowId);
+    setRows(kalanSatirlar);
+    applyFilters(kalanSatirlar);
   };
 
   const handleAddFilterClick = () => {
-    const newRow = { id: Date.now() };
-    setRows((prevRows) => [...prevRows, newRow]);
-
-    setNewObjectsAdded(true);
-    setFiltersExist(true);
-    setInputValues((prevInputValues) => ({
-      ...prevInputValues,
-      [newRow.id]: "", // Set an empty input value for the new row
-    }));
+    setRows((prevRows) => [...prevRows, { id: Date.now(), alan: null, degerler: [] }]);
   };
 
-  const onChange = (value) => {
-    console.log(`selected ${value}`);
-  };
-
-  const onSearch = (value) => {
-    console.log("search:", value);
+  // Aynı alan iki satırda seçilemez
+  const getAlanSecenekleri = (rowId) => {
+    const kullanilanlar = rows.filter((row) => row.id !== rowId).map((row) => row.alan);
+    return FILTRE_ALANLARI.filter(({ value }) => !kullanilanlar.includes(value)).map(({ value, labelKey }) => ({ value, label: t(labelKey) }));
   };
 
   return (
     <>
       <Button
-        onClick={showDrawer}
+        onClick={() => setOpen(true)}
         style={{
           display: "flex",
           alignItems: "center",
           backgroundColor: isFilterApplied ? "#EBF6FE" : "#ffffffff",
         }}
-        className={isFilterApplied ? "#ff0000-dot-button" : ""}
       >
         <FilterOutlined />
-        <span style={{ marginRight: "5px" }}>Filtreler</span>
+        <span style={{ marginRight: "5px" }}>{t("filtreler")}</span>
         {isFilterApplied && <span className="blue-dot"></span>}
       </Button>
       <Drawer
         extra={
           <Space>
             <Button type="primary" onClick={handleSubmit}>
-              Uygula
+              {t("uygula")}
             </Button>
           </Space>
         }
         title={
           <span>
-            <FilterOutlined style={{ marginRight: "8px" }} /> Filtreler
+            <FilterOutlined style={{ marginRight: "8px" }} /> {t("filtreler")}
           </span>
         }
         placement="right"
-        onClose={onClose}
+        onClose={() => setOpen(false)}
         open={open}
       >
         <div
@@ -207,13 +169,13 @@ export default function CustomFilter({ onSubmit }) {
           }}
         >
           <div style={{ marginBottom: "10px" }}>
-            <Text style={{ fontSize: "14px" }}>Tarih Aralığı</Text>
+            <Text style={{ fontSize: "14px" }}>{t("tarihAraligi")}</Text>
           </div>
 
           <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-            <DatePicker style={{ width: "100%" }} placeholder="Başlangıç Tarihi" value={startDate} onChange={setStartDate} locale={dayjs.locale("tr")} />
+            <DateInput name="startDate" placeholder={t("baslangicTarihi")} style={{ width: "100%" }} />
             <Text style={{ fontSize: "14px" }}>-</Text>
-            <DatePicker style={{ width: "100%" }} placeholder="Bitiş Tarihi" value={endDate} onChange={setEndDate} locale={dayjs.locale("tr")} />
+            <DateInput name="endDate" placeholder={t("bitisTarihi")} style={{ width: "100%" }} />
           </div>
         </div>
         {rows.map((row) => (
@@ -236,8 +198,8 @@ export default function CustomFilter({ onSubmit }) {
                   alignItems: "center",
                 }}
               >
-                <Text>Yeni Filtre</Text>
-                <CloseButton onClick={() => handleCancelClick(row.id)}>
+                <Text>{t("yeniFiltre")}</Text>
+                <CloseButton onClick={() => handleRemoveRow(row.id)}>
                   <StyledCloseOutlined />
                 </CloseButton>
               </Col>
@@ -245,37 +207,26 @@ export default function CustomFilter({ onSubmit }) {
                 <Select
                   style={{ width: "100%", marginBottom: "10px" }}
                   showSearch
-                  placeholder={`Seçim Yap`}
-                  optionFilterProp="children"
-                  onChange={(value) => handleSelectChange(value, row.id)}
-                  value={selectedValues[row.id] || undefined}
-                  onSearch={onSearch}
-                  filterOption={(input, option) => (option?.label || "").toLowerCase().includes(input.toLowerCase())}
-                  options={[
-                    {
-                      value: "lokasyon",
-                      label: "Lokasyon",
-                    },
-                    {
-                      value: "surucu",
-                      label: "Sürücü",
-                    },
-                    {
-                      value: "plaka",
-                      label: "Plaka",
-                    },
-                    {
-                      value: "harcamaTuru",
-                      label: "Harcama Türü",
-                    },
-                  ]}
+                  placeholder={t("filtreSeciniz")}
+                  onChange={(value) => handleFilterTypeChange(value, row.id)}
+                  value={row.alan || undefined}
+                  filterOption={filterOptionByLabel}
+                  options={getAlanSecenekleri(row.id)}
                 />
-                <Input
-                  placeholder="Arama Yap"
-                  name={`input-${row.id}`} // Use a unique name for each input based on the row ID
-                  value={inputValues[`input-${row.id}`] || ""} // Use the corresponding input value
-                  onChange={(e) => handleInputChange(e, row.id)} // Pass the rowId to handleInputChange
-                />
+                {row.alan === LOKASYON_ALANI && <LokasyonTable multiSelect onSubmit={(secim) => handleLokasyonChange(secim, row.id)} />}
+                {row.alan && row.alan !== LOKASYON_ALANI && (
+                  <Select
+                    mode="multiple"
+                    style={{ width: "100%" }}
+                    showSearch
+                    allowClear
+                    placeholder={t("secimYapiniz")}
+                    onChange={(values) => updateRow(row.id, { degerler: values })}
+                    value={row.degerler}
+                    filterOption={filterOptionByLabel}
+                    options={secenekler[row.alan] || []}
+                  />
+                )}
               </Col>
             </Col>
           </Row>
@@ -291,9 +242,13 @@ export default function CustomFilter({ onSubmit }) {
           }}
         >
           <PlusOutlined />
-          Filtre ekle
+          {t("filtreEkle")}
         </Button>
       </Drawer>
     </>
   );
 }
+
+CustomFilter.propTypes = {
+  onSubmit: PropTypes.func.isRequired,
+};

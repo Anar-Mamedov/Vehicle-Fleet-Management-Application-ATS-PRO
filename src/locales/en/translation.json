@@ -2200,5 +2200,7 @@
   "neden": "Reason",
   "nedenSeciniz": "Select a reason",
   "kademeyeAktar": "Transfer to Workshop",
-  "servisTanimiSeciniz": "Select a service definition"
+  "servisTanimiSeciniz": "Select a service definition",
+  "harcamaTuru": "Expense Type",
+  "baslangicTarihi": "Start Date"
 }
