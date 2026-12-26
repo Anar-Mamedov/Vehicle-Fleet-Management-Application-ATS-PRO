@@ -2198,5 +2198,7 @@
   "gecmisKayit": "Past",
   "buPlakaKayitli": "This plate is already registered. Enter a different plate.",
   "neden": "Reason",
-  "nedenSeciniz": "Select a reason"
+  "nedenSeciniz": "Select a reason",
+  "kademeyeAktar": "Transfer to Workshop",
+  "servisTanimiSeciniz": "Select a service definition"
 }

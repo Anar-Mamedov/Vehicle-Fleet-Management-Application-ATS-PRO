@@ -1777,5 +1777,7 @@
   "buPlakaKayitli": "Bu nömrə artıq qeydiyyatdadır. Fərqli nömrə daxil edin.",
   "degistir": "Dəyiş",
   "neden": "Səbəb",
-  "nedenSeciniz": "Səbəb seçin"
+  "nedenSeciniz": "Səbəb seçin",
+  "kademeyeAktar": "Kademeyə ötür",
+  "servisTanimiSeciniz": "Servis təsvirini seçin"
 }
