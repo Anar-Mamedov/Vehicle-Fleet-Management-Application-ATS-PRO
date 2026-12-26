@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import i18next from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";
 import { toTimeDayjsOrNull } from "../../../../../utils/dateUtils";
-import { buildIsEmriBody, getKayitBasariMesaji, hesaplaIsEmriSuresi } from "../formHelpers";
+import { buildIsEmriBody, getDefaultIsEmriValues, getKayitBasariMesaji, getYeniIsEmriValues, hesaplaIsEmriSuresi, mapIsEmriToFormValues } from "../formHelpers";
 
 const GUN = "2026-11-01";
 const ERTESI_GUN = "2026-11-02";
@@ -36,6 +36,22 @@ describe("hesaplaIsEmriSuresi", () => {
     const body = buildIsEmriBody({ baslamaTarih: tarih(GUN), baslamaSaat: saat("09:00"), bitisTarih: tarih(GUN), bitisSaat: saat("14:30") }, 1);
 
     expect(Object.keys(body).some((key) => key.toLowerCase().includes("sure"))).toBe(false);
+  });
+});
+
+describe("getYeniIsEmriValues", () => {
+  it("yeni iş emrinde başlama tarihini ve saatini şu anla doldurur, bitişi boş bırakır", () => {
+    const once = dayjs();
+    const values = getYeniIsEmriValues();
+
+    expect(values.baslamaTarih.diff(once, "second")).toBe(0);
+    expect(values.baslamaSaat.diff(once, "second")).toBe(0);
+    expect(values).toMatchObject({ bitisTarih: null, bitisSaat: null });
+  });
+
+  it("güncelleme ekranının varsayılanlarını ve boş başlama zamanlı kaydı değiştirmez", () => {
+    expect(getDefaultIsEmriValues()).toMatchObject({ baslamaTarih: null, baslamaSaat: null });
+    expect(mapIsEmriToFormValues({ baslamaTarih: null, baslamaSaat: null })).toMatchObject({ baslamaTarih: null, baslamaSaat: null });
   });
 });
 

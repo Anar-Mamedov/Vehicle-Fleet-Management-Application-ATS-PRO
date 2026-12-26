@@ -40,6 +40,13 @@ export const getDefaultIsEmriValues = () => ({
   aciklama: null,
 });
 
+// Yeni iş emri, ekran açıldığı andaki tarih ve saatle başlar; kullanıcı değiştirebilir.
+// Güncelleme ekranı kayıttaki zamanı gösterdiği için bu varsayılanlar yalnızca eklemede kullanılır.
+export const getYeniIsEmriValues = () => {
+  const simdi = dayjs();
+  return { ...getDefaultIsEmriValues(), baslamaTarih: simdi, baslamaSaat: simdi };
+};
+
 // GetVehicleServiceById yanıtını form alanlarına çevirir.
 // KodIDSelectbox / KademeSelectbox id'yi `${name1}ID` alanına yazdığı için kod id eşlemeleri burada yapılır.
 export const mapIsEmriToFormValues = (item) => ({

@@ -11,7 +11,7 @@ import GenelBilgiler from "../tabs/GenelBilgiler";
 import Aciklama from "../tabs/Aciklama";
 import { hintStyle } from "../../KademeTanimlari/components/uiStyles";
 import { DURUM, IS_EMRI_KOD_TABLE_NAME, isSuccessResponse } from "../constants";
-import { buildEklemeAlanlari, buildIsEmriBody, getDefaultIsEmriValues, getKayitBasariMesaji } from "../formHelpers";
+import { buildEklemeAlanlari, buildIsEmriBody, getDefaultIsEmriValues, getKayitBasariMesaji, getYeniIsEmriValues } from "../formHelpers";
 
 // Numara her tuşta değil, yazma durduktan sonra kontrol edilsin diye beklenen süre
 const KOD_KONTROL_GECIKMESI_MS = 400;
@@ -26,14 +26,15 @@ const AddModal = ({ onRefresh }) => {
   const { control, handleSubmit, reset, setValue } = methods;
   const servisNo = useWatch({ control, name: "servisNo" });
 
-  // Modal açılınca numaratörden sıradaki iş emri numarası alınır
+  // Modal her açıldığında başlama zamanı o anın tarih ve saatiyle gelir, numaratörden sıradaki iş emri numarası alınır
   useEffect(() => {
     if (!open) return;
 
+    reset(getYeniIsEmriValues());
     GetIsEmriCodeService()
       .then((res) => setValue("servisNo", res.data || null))
       .catch(() => message.error(t("islemBasarisiz")));
-  }, [open, setValue]);
+  }, [open, reset, setValue]);
 
   // İş emri numarasının benzersizliği kontrol edilir; kullanılan bir numara ile kayıt yapılamaz
   useEffect(() => {
