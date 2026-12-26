@@ -20,6 +20,27 @@ vi.mock("../../../../../api/services/isEmri/services", async (importOriginal) =>
   UpdateMaterialRequestQuantityUsedService: vi.fn(),
 }));
 
+// Depo listesi servisi yerine tek düğmeyle depo seçtirir; zorunluluk kuralı gerçek bileşendeki gibi forma kaydedilir
+vi.mock("../../../../components/MalzemeDepoSelectbox", async () => {
+  const { useFormContext } = await import("react-hook-form");
+  const MalzemeDepoSelectbox = ({ name1, isRequired }) => {
+    const { register, setValue } = useFormContext();
+    register(name1, { required: isRequired });
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setValue(name1, "Merkez Depo");
+          setValue(`${name1}ID`, 4);
+        }}
+      >
+        depoSec
+      </button>
+    );
+  };
+  return { default: MalzemeDepoSelectbox };
+});
+
 const TALEP_ID = 36;
 
 const TALEP = {
@@ -125,6 +146,43 @@ describe("MalzemeTeslimEtModal", () => {
 
     await waitFor(() => expect(message.warning).toHaveBeenCalledWith("teslimMiktariGecersiz"));
     expect(UpdateMaterialRequestQuantityUsedService).not.toHaveBeenCalled();
+  });
+
+  it("stokZorunlu talepte Stoklu Malzeme seçili ve kilitlidir, çıkış deposu seçilmeden teslim göndermez", async () => {
+    GetMaterialRequestItemByIdService.mockResolvedValue({ data: { ...TALEP, stokZorunlu: true } });
+    modaliAc();
+    await screen.findByText("teslimTamamiBilgi");
+
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    expect(screen.getByRole("checkbox")).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "tamaminiTeslimEt" }));
+
+    await waitFor(() => expect(message.warning).toHaveBeenCalledWith("stokluMalzemedeCikisDeposuZorunlu"));
+    expect(UpdateMaterialRequestQuantityUsedService).not.toHaveBeenCalled();
+  });
+
+  it("stokZorunlu talepte seçilen depoyla stoklu: true gönderir", async () => {
+    GetMaterialRequestItemByIdService.mockResolvedValue({ data: { ...TALEP, stokZorunlu: true } });
+    modaliAc();
+    await screen.findByText("teslimTamamiBilgi");
+
+    fireEvent.click(screen.getByRole("button", { name: "depoSec" }));
+    fireEvent.click(screen.getByRole("button", { name: "tamaminiTeslimEt" }));
+
+    await waitFor(() => expect(UpdateMaterialRequestQuantityUsedService).toHaveBeenCalledWith(expect.objectContaining({ stoklu: true, cikisDepoSiraNo: 4 })));
+  });
+
+  it("stokZorunlu değilse Stoklu Malzeme değiştirilebilir ve seçilen değer gider", async () => {
+    GetMaterialRequestItemByIdService.mockResolvedValue({ data: { ...TALEP, stokZorunlu: false } });
+    modaliAc();
+    await screen.findByText("teslimTamamiBilgi");
+
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(screen.getByRole("checkbox")).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "tamaminiTeslimEt" }));
+
+    await waitFor(() => expect(UpdateMaterialRequestQuantityUsedService).toHaveBeenCalledWith(expect.objectContaining({ stoklu: false, cikisDepoSiraNo: 0 })));
   });
 
   it("teslim edilmiş talepte teslim kapalıdır", async () => {

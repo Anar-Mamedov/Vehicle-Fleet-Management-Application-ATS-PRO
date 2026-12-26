@@ -45,9 +45,10 @@ const birimKutusuStyle = {
   whiteSpace: "nowrap",
 };
 
-// Teslim miktarı teslim bekleyen miktarla, teslim alan talep eden personelle, teslim zamanı şu anla açılır; kullanıcı değiştirebilir
+// Teslim miktarı teslim bekleyen miktarla, teslim alan talep eden personelle, teslim zamanı şu anla açılır; kullanıcı değiştirebilir.
+// Stoklu Malzeme, talepte stokZorunlu ise seçili gelir ve değiştirilemez.
 const getDefaultValues = (talep = null) => ({
-  stoklu: false,
+  stoklu: Boolean(talep?.stokZorunlu),
   cikisDepo: null,
   cikisDepoID: null,
   teslimMiktari: talep ? getKalanMiktar(talep.talepMiktar, talep.kullanilanMiktar) || null : null,
@@ -216,6 +217,8 @@ const MalzemeTeslimEtModal = ({ open, isEmriId, aracId, talepId, durum, onClose,
       return;
     }
 
+    const stokluTeslim = Boolean(talep.stokZorunlu || values.stoklu);
+
     try {
       const response = await UpdateMaterialRequestQuantityUsedService({
         siraNo: talepId,
@@ -225,8 +228,8 @@ const MalzemeTeslimEtModal = ({ open, isEmriId, aracId, talepId, durum, onClose,
         malzemeId: talep.malzemeId || 0,
         servisSiraNo: isEmriId || talep.servisSiraNo || 0,
         birimKodId: talep.birimKodId || 0,
-        cikisDepoSiraNo: values.stoklu ? values.cikisDepoID || 0 : 0,
-        stoklu: Boolean(values.stoklu),
+        cikisDepoSiraNo: stokluTeslim ? values.cikisDepoID || 0 : 0,
+        stoklu: stokluTeslim,
         aciklama: values.aciklama || null,
         teslimAlanPersonelId: values.teslimAlanPersonelID || 0,
         teslimTarih: formatDateAndTimeForApi(values.teslimTarih, values.teslimSaat),
@@ -300,7 +303,7 @@ const MalzemeTeslimEtModal = ({ open, isEmriId, aracId, talepId, durum, onClose,
             <span style={sectionTitleStyle}>{t("teslimBilgileri")}</span>
             <div className="grid" style={{ rowGap: "16px", columnGap: "16px" }}>
               <div className="col-span-12 flex" style={{ alignItems: "center", gap: "8px" }}>
-                <CheckboxInput name="stoklu" />
+                <CheckboxInput name="stoklu" checked={Boolean(talep?.stokZorunlu)} />
                 <span style={{ ...labelStyle, color: "#141414" }}>{t("stokluMalzeme")}</span>
               </div>
 
