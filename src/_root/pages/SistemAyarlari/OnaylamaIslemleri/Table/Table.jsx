@@ -9,7 +9,9 @@ import { CSS } from "@dnd-kit/utilities";
 import { Resizable } from "react-resizable";
 import "./ResizeStyle.css";
 import AxiosInstance from "../../../../../api/http";
-import DetailUpdate from "../../../vehicles-control/vehicle-detail/DetailUpdate";
+import { GetApprovalSettingsListService } from "../../../../../api/services/onay/services";
+import OnayKaydiDetayi from "../components/OnayKaydiDetayi";
+import { addOnayTipi, getOnayDetayTipi } from "../onayDetaylari";
 
 import { FormProvider, useForm } from "react-hook-form";
 import styled from "styled-components";
@@ -38,6 +40,9 @@ const StyledButton = styled(Button)`
 `;
 
 const StyledTable = styled(Table)``;
+
+// Satır tıklamasının detay açmadığı alanlar: seçim kutusu sütunu ve Onayla/Reddet düğmeleri
+const SATIR_TIKLAMASI_DISI = ".ant-table-selection-column, button";
 
 // Sütunların boyutlarını ayarlamak için kullanılan component
 
@@ -132,14 +137,27 @@ const OnaylamaIslemleri = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0); // Total data count
   const [pageSize, setPageSize] = useState(10); // Page size
-  const [drawer, setDrawer] = useState({
-    visible: false,
-    data: null,
-  });
 
-  // DetailUpdate modal state'leri
-  const [isDetailUpdateModalOpen, setIsDetailUpdateModalOpen] = useState(false);
-  const [selectedVehicleId, setSelectedVehicleId] = useState(null);
+  // Satırların onay türü, Onay Ayarları listesindeki karşılığından bulunur; ayarlar okunamazsa satırlar detay açmaz
+  const [onayAyarlari, setOnayAyarlari] = useState([]);
+  const satirlar = useMemo(() => addOnayTipi(data, onayAyarlari), [data, onayAyarlari]);
+
+  // İlgili kaydının detayı açılan onay satırı
+  const [detaySatiri, setDetaySatiri] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+
+    GetApprovalSettingsListService()
+      .then((response) => {
+        if (!ignore && Array.isArray(response?.data)) setOnayAyarlari(response.data);
+      })
+      .catch((error) => console.error("Error fetching approval settings:", error));
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const navigate = useNavigate();
 
@@ -249,8 +267,16 @@ const OnaylamaIslemleri = () => {
     onChange: onSelectChange,
   };
 
-  const onRowClick = (record) => {
-    setDrawer({ visible: true, data: record });
+  // Detayı tanımlı olmayan satır tıklanamaz
+  const getRowProps = (record) => {
+    if (!getOnayDetayTipi(record)) return {};
+
+    return {
+      style: { cursor: "pointer" },
+      onClick: (event) => {
+        if (!event.target.closest(SATIR_TIKLAMASI_DISI)) setDetaySatiri(record);
+      },
+    };
   };
 
   const refreshTableData = useCallback(() => {
@@ -343,22 +369,18 @@ const OnaylamaIslemleri = () => {
           const translation = t(text);
           const displayText = translation !== text ? translation : text;
 
-          // Eğer islemTipi "lokasyonTransferi" ise tıklanabilir yap
-          if (text === "lokasyonTransferi") {
+          // Detayı açılabilen satırda işlem tipi bağlantı olarak görünür; tıklamayı satır karşılar
+          if (getOnayDetayTipi(record)) {
             return (
               <span
+                role="link"
+                tabIndex={0}
                 style={{
                   color: "#1890ff",
                   cursor: "pointer",
                   textDecoration: "underline",
                 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (record.kayitId) {
-                    setSelectedVehicleId(record.kayitId);
-                    setIsDetailUpdateModalOpen(true);
-                  }
-                }}
+                onKeyDown={(e) => e.key === "Enter" && setDetaySatiri(record)}
               >
                 {displayText}
               </span>
@@ -793,7 +815,8 @@ const OnaylamaIslemleri = () => {
                 components={components}
                 rowSelection={rowSelection}
                 columns={filteredColumns}
-                dataSource={data}
+                dataSource={satirlar}
+                onRow={getRowProps}
                 pagination={{
                   current: currentPage,
                   total: totalCount,
@@ -810,19 +833,7 @@ const OnaylamaIslemleri = () => {
         </FormProvider>
       </ConfigProvider>
 
-      {/* DetailUpdate Modal */}
-      <DetailUpdate
-        isOpen={isDetailUpdateModalOpen}
-        onClose={() => {
-          setIsDetailUpdateModalOpen(false);
-          setSelectedVehicleId(null);
-        }}
-        selectedId={selectedVehicleId}
-        onSuccess={() => {
-          refreshTableData();
-        }}
-        selectedRows1={selectedRows}
-      />
+      <OnayKaydiDetayi kayit={detaySatiri} selectedRows={selectedRows} onClose={() => setDetaySatiri(null)} onRefresh={refreshTableData} />
     </div>
   );
 };
