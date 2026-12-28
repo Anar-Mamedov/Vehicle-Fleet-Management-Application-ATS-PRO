@@ -4,7 +4,7 @@ import { t } from "i18next";
 import { formatNumberWithLocale } from "../../../../../hooks/FormattedNumber";
 import { compareDatesForSorter } from "../../../../../utils/dateUtils";
 import { getSablonDegerEtiketi } from "../FormSablonlari/constants";
-import { getGecisKarariTanimi, getKayitDurumTanimi } from "../kontrolKaydi";
+import { getDorsePlakaMetni, getGecisKarariTanimi, getKayitDurumTanimi } from "../kontrolKaydi";
 import RenkliEtiket from "./RenkliEtiket";
 import KontrolTarihi from "./KontrolTarihi";
 
@@ -36,7 +36,7 @@ export const getKontrolSutunlari = ({ gecmis, kontrolYonleri, onPlakaTikla }) =>
             {plaka || "—"}
           </Text>
         </a>
-        {record.dorsePlaka && <span style={altSatirStyle}>{t("dorseBilgisi", { plaka: record.dorsePlaka })}</span>}
+        {getDorsePlakaMetni(record) && <span style={altSatirStyle}>{t("dorseBilgisi", { plaka: getDorsePlakaMetni(record) })}</span>}
       </div>
     ),
   },

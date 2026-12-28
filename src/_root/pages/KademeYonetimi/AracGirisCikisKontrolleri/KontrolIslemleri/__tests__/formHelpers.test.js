@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
 import { CEVAP_TIPI } from "../../FormSablonlari/constants";
-import { CEVAP_ALANI, KAYIT_DURUM, SONUC_CEVAPLARI, SONUC_DURUM, buildKontrolFiltreleri, getCevapAlani, getSabitCevapOptions, isSabitCevapAlani } from "../../kontrolKaydi";
+import { CEVAP_ALANI, KAYIT_DURUM, SONUC_CEVAPLARI, SONUC_DURUM, buildKontrolFiltreleri, getCevapAlani, getDorsePlakaMetni, getSabitCevapOptions, isSabitCevapAlani } from "../../kontrolKaydi";
 import { buildKontrolBody, buildUygunsuzlukGuncellemeBody, getAracSecimDegerleri, getCevaplananMaddeSayisi, getKayitKontrolValues, getKontrolEksikleri, getYeniKontrolValues } from "../formHelpers";
 
 const UYGUN_DEGIL_CEVABI = SONUC_CEVAPLARI[SONUC_DURUM.UYGUN_DEGIL];
@@ -25,8 +25,8 @@ const kayit = {
   plaka: "34 ABC 123",
   surucuId: 8,
   surucuIsim: "Ahmet Yılmaz",
-  dorseId: 15,
-  dorsePlaka: "34 DEF 456",
+  dorseIds: [15, 16],
+  dorsePlakalari: ["34 DEF 456", "34 GHJ 789"],
   km: 125000,
   lokasyonId: 3,
   lokasyonIsim: "Merkez Giriş",
@@ -67,7 +67,7 @@ describe("buildKontrolBody", () => {
 
     const body = buildKontrolBody({ values, sablon, kayit, durum: KAYIT_DURUM.UYGUN });
 
-    expect(body).toMatchObject({ siraNo: 42, aracId: 12, surucuId: 8, dorseId: 15, km: 125000, durum: KAYIT_DURUM.UYGUN, gecisKarari: false });
+    expect(body).toMatchObject({ siraNo: 42, aracId: 12, surucuId: 8, dorseIds: [15, 16], km: 125000, durum: KAYIT_DURUM.UYGUN, gecisKarari: false });
     expect(body.checkResults).toEqual([{ siraNo: 0, islemId: 42, formId: 10, kontrolMaddeId: 103, durum: 2, aciklama: "Süresi geçmiş", cevap: "2026-12-01" }]);
   });
 
@@ -89,23 +89,45 @@ describe("buildKontrolBody", () => {
   });
 });
 
+describe("çoklu dorse", () => {
+  it("kayıtlı dorseler plakaları ve id'leriyle aynı sırada forma gelir", () => {
+    expect(getKayitKontrolValues(kayit, sablon)).toMatchObject({ dorse: kayit.dorsePlakalari, dorseID: kayit.dorseIds });
+  });
+
+  it("dorsesiz kayıtta ve yeni kontrolde boş dizi gönderilir", () => {
+    const dorsesiz = { ...kayit, dorseIds: null, dorsePlakalari: null };
+    const yeniBody = buildKontrolBody({ values: getYeniKontrolValues(sablon), sablon, kayit: null, durum: KAYIT_DURUM.TASLAK });
+
+    expect(buildKontrolBody({ values: getKayitKontrolValues(dorsesiz, sablon), sablon, kayit: dorsesiz, durum: KAYIT_DURUM.TASLAK }).dorseIds).toEqual([]);
+    expect(yeniBody.dorseIds).toEqual([]);
+    expect(yeniBody).not.toHaveProperty("dorseId");
+  });
+
+  it("plakaları tek metinde gösterir, dizi yoksa tekil plakaya düşer", () => {
+    expect(getDorsePlakaMetni(kayit)).toBe("34 DEF 456, 34 GHJ 789");
+    expect(getDorsePlakaMetni({ dorsePlaka: "34 DEF 456" })).toBe("34 DEF 456");
+    expect(getDorsePlakaMetni({ dorsePlakalari: [] })).toBe("");
+  });
+});
+
 describe("getAracSecimDegerleri", () => {
   const sablonLokasyonu = { lokasyon: sablon.lokasyon, lokasyonId: sablon.lokasyonId };
+  const dorsesiz = { dorse: [], dorseID: [] };
 
-  it("seçilen aracın sürücüsünü, güncel KM'sini ve lokasyonunu verir", () => {
-    const arac = { aracId: 12, plaka: "34 ABC 123", surucuId: 8, surucu: "Ahmet Yılmaz", guncelKm: 125400, lokasyonId: 7, lokasyon: "Ankara Şube" };
+  it("seçilen aracın sürücüsünü, bağlı dorselerini, güncel KM'sini ve lokasyonunu verir", () => {
+    const arac = { aracId: 12, plaka: "34 ABC 123", surucuId: 8, surucu: "Ahmet Yılmaz", guncelKm: 125400, lokasyonId: 7, lokasyon: "Ankara Şube", bagliAracIds: [15, 16], bagliAracPlakalari: ["34 DEF 456", "34 GHJ 789"] };
 
-    expect(getAracSecimDegerleri(arac, sablon)).toEqual({ surucu: arac.surucu, surucuID: 8, km: 125400, lokasyon: "Ankara Şube", lokasyonId: 7 });
+    expect(getAracSecimDegerleri(arac, sablon)).toEqual({ surucu: arac.surucu, surucuID: 8, dorse: arac.bagliAracPlakalari, dorseID: arac.bagliAracIds, km: 125400, lokasyon: "Ankara Şube", lokasyonId: 7 });
   });
 
-  it("sürücüsü ve KM'si olmayan araçta bu alanlar boşalır, lokasyonu olmayan araçta şablonun kontrol noktası kalır", () => {
+  it("sürücüsü, dorsesi ve KM'si olmayan araçta bu alanlar boşalır, lokasyonu olmayan araçta şablonun kontrol noktası kalır", () => {
     const arac = { aracId: 13, plaka: "34 XYZ 789", surucuId: 0, surucu: "", guncelKm: 0, lokasyonId: 0, lokasyon: "" };
 
-    expect(getAracSecimDegerleri(arac, sablon)).toEqual({ surucu: null, surucuID: null, km: null, ...sablonLokasyonu });
+    expect(getAracSecimDegerleri(arac, sablon)).toEqual({ surucu: null, surucuID: null, ...dorsesiz, km: null, ...sablonLokasyonu });
   });
 
-  it("plaka temizlenince sürücü ve KM boşalır, lokasyon şablona döner", () => {
-    expect(getAracSecimDegerleri(undefined, sablon)).toEqual({ surucu: null, surucuID: null, km: null, ...sablonLokasyonu });
+  it("plaka temizlenince sürücü, dorse ve KM boşalır, lokasyon şablona döner", () => {
+    expect(getAracSecimDegerleri(undefined, sablon)).toEqual({ surucu: null, surucuID: null, ...dorsesiz, km: null, ...sablonLokasyonu });
   });
 });
 
@@ -195,7 +217,7 @@ describe("buildUygunsuzlukGuncellemeBody", () => {
   it("üst alanları detaydan, yalnızca değişen sonucu gönderir; giderildi sonucu Uygun yapar", () => {
     const body = buildUygunsuzlukGuncellemeBody({ kayit: uygunsuzKayit, sonuc: uygunsuzKayit.checkResults[0], durum: SONUC_DURUM.UYGUN, aciklama: " Düzeltildi " });
 
-    expect(body).toMatchObject({ siraNo: 42, formId: 10, tarih: "2026-11-30T10:00:00", durum: KAYIT_DURUM.UYGUN, gecisKarari: false });
+    expect(body).toMatchObject({ siraNo: 42, formId: 10, dorseIds: [15, 16], tarih: "2026-11-30T10:00:00", durum: KAYIT_DURUM.UYGUN, gecisKarari: false });
     expect(body.checkResults).toEqual([{ siraNo: 501, islemId: 42, formId: 10, kontrolMaddeId: 101, durum: 1, aciklama: "Düzeltildi", cevap: "Uygun" }]);
   });
 

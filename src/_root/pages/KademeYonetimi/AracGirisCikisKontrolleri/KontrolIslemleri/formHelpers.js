@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { formatDateForApi, formatIsoDateTimeForApi, toDayjsOrNull } from "../../../../../utils/dateUtils";
 import { formatDateByLocale } from "../../../../components/FormattedDate";
+import { toArray } from "../../../../../utils/formValueUtils";
 import { toNullable, toNullableId } from "../../KademeIsEmirleri/constants";
 import { getSablonDegerEtiketi, getSiraliMaddeler } from "../FormSablonlari/constants";
 import { CEVAP_ALANI, KAYIT_DURUM, SONUC_CEVAPLARI, SONUC_DURUM, getCevapAlani } from "../kontrolKaydi";
@@ -53,8 +54,8 @@ export const getYeniKontrolValues = (sablon) => {
     plakaID: null,
     surucu: null,
     surucuID: null,
-    dorse: null,
-    dorseID: null,
+    dorse: [],
+    dorseID: [],
     km: null,
     lokasyon: toNullable(sablon?.lokasyon),
     lokasyonId: toNullableId(sablon?.lokasyonId),
@@ -67,8 +68,9 @@ export const getYeniKontrolValues = (sablon) => {
   };
 };
 
-// Plaka seçimi (GetVehiclePlates satırı): aracın sürücüsü, güncel KM'si ve lokasyonu forma gelir. Önceki aracın değeri
-// kalmasın diye sürücüsü/KM'si olmayan araçta alan boşalır, lokasyonu olmayan araçta şablonun kontrol noktasına dönülür.
+// Plaka seçimi (GetVehiclePlates satırı): aracın sürücüsü, bağlı dorseleri, güncel KM'si ve lokasyonu forma gelir. Önceki
+// aracın değeri kalmasın diye sürücüsü/dorsesi/KM'si olmayan araçta alan boşalır, lokasyonu olmayan araçta şablonun kontrol
+// noktasına dönülür.
 export const getAracSecimDegerleri = (arac, sablon) => {
   const aracSurucuId = toNullableId(arac?.surucuId);
   const aracLokasyonId = toNullableId(arac?.lokasyonId);
@@ -76,6 +78,8 @@ export const getAracSecimDegerleri = (arac, sablon) => {
   return {
     surucu: aracSurucuId ? toNullable(arac.surucu) : null,
     surucuID: aracSurucuId,
+    dorse: toArray(arac?.bagliAracPlakalari),
+    dorseID: toArray(arac?.bagliAracIds),
     km: toNullableId(arac?.guncelKm),
     lokasyon: aracLokasyonId ? toNullable(arac.lokasyon) : toNullable(sablon?.lokasyon),
     lokasyonId: aracLokasyonId || toNullableId(sablon?.lokasyonId),
@@ -92,8 +96,8 @@ export const getKayitKontrolValues = (kayit, sablon) => {
     plakaID: toNullableId(kayit?.aracId),
     surucu: toNullable(kayit?.surucuIsim),
     surucuID: toNullableId(kayit?.surucuId),
-    dorse: toNullable(kayit?.dorsePlaka),
-    dorseID: toNullableId(kayit?.dorseId),
+    dorse: toArray(kayit?.dorsePlakalari),
+    dorseID: toArray(kayit?.dorseIds),
     km: toNullableId(kayit?.km),
     lokasyon: toNullable(kayit?.lokasyonIsim),
     lokasyonId: toNullableId(kayit?.lokasyonId),
@@ -172,7 +176,7 @@ export const buildKontrolBody = ({ values, sablon, kayit, durum }) => {
     siraNo: islemId,
     aracId: values.plakaID || 0,
     surucuId: values.surucuID || 0,
-    dorseId: values.dorseID || 0,
+    dorseIds: toArray(values.dorseID),
     km: Number(values.km) || 0,
     lokasyonId: values.lokasyonId || 0,
     formId,
@@ -193,7 +197,7 @@ export const buildUygunsuzlukGuncellemeBody = ({ kayit, sonuc, durum, aciklama }
     siraNo: kayit.siraNo,
     aracId: kayit.aracId || 0,
     surucuId: kayit.surucuId || 0,
-    dorseId: kayit.dorseId || 0,
+    dorseIds: toArray(kayit.dorseIds),
     km: Number(kayit.km) || 0,
     lokasyonId: kayit.lokasyonId || 0,
     formId: kayit.formId,

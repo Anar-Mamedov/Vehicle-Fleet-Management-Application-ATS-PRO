@@ -5,7 +5,7 @@ import { hintStyle } from "../../../KademeTanimlari/components/uiStyles";
 import TakipKarti, { KartAlani } from "../../../components/TakipKarti";
 import { formatDateByLocale } from "../../../../../components/FormattedDate";
 import { getSablonDegerEtiketi } from "../../FormSablonlari/constants";
-import { getKayitDurumTanimi } from "../../kontrolKaydi";
+import { getDorsePlakaMetni, getKayitDurumTanimi } from "../../kontrolKaydi";
 import RenkliEtiket from "../../components/RenkliEtiket";
 
 const plakaStyle = { fontSize: "15px", fontWeight: 600, color: "#141414", lineHeight: "22px" };
@@ -18,7 +18,7 @@ const KontrolKarti = ({ kayit, kontrolYonu, islemler, onPlakaTikla }) => (
         <a role="link" tabIndex={0} style={plakaStyle} onClick={() => onPlakaTikla(kayit)} onKeyDown={(e) => e.key === "Enter" && onPlakaTikla(kayit)}>
           {kayit.plaka || "—"}
         </a>
-        {kayit.dorsePlaka && <span style={hintStyle}>{t("dorseBilgisi", { plaka: kayit.dorsePlaka })}</span>}
+        {getDorsePlakaMetni(kayit) && <span style={hintStyle}>{t("dorseBilgisi", { plaka: getDorsePlakaMetni(kayit) })}</span>}
       </div>
       <RenkliEtiket tanim={getKayitDurumTanimi(kayit.durum)} />
     </div>

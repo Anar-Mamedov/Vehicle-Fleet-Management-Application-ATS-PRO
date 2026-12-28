@@ -1,5 +1,6 @@
 import { t } from "i18next";
 import { formatIsoDateTimeForApi, toDayjsOrNull } from "../../../../utils/dateUtils";
+import { toArray } from "../../../../utils/formValueUtils";
 import { getSureTarihSaatAraligi } from "../KademeIsEmirleri/constants";
 import { CEVAP_TIPI } from "./FormSablonlari/constants";
 
@@ -64,6 +65,9 @@ export const getCevapAlani = (madde) => {
   if (madde.cevapTipi === CEVAP_TIPI.TARIH) return CEVAP_ALANI.TARIH;
   return null;
 };
+
+// Kayıttaki dorselerin plakaları. Detay yanıtında dizi (dorsePlakalari) gelir; liste satırında dizi yoksa tekil dorsePlaka gösterilir.
+export const getDorsePlakaMetni = (kayit) => toArray(kayit?.dorsePlakalari).join(", ") || kayit?.dorsePlaka || "";
 
 // Filtre gövdesindeki geçiş kararı sayısaldır (kayıt DTO'sunda boolean'dır)
 export const GECIS_KARARI_FILTRE = {

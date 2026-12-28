@@ -9,7 +9,7 @@ import { GetFormTemplateItemByIdService } from "../../../../../api/services/arac
 import { GetRecordItemByIdService } from "../../../../../api/services/aracKontrol/checkRecordServices";
 import { showApiHataMesaji } from "../../../../../utils/apiMesajlari";
 import { getSablonDegerEtiketi, getSiraliMaddeler } from "../FormSablonlari/constants";
-import { SONUC_DURUM, getCevapAlani, getGecisKarariTanimi, getKayitDurumTanimi, getSonucDurumTanimi, isUygunsuzlukDuzeltilebilir } from "../kontrolKaydi";
+import { SONUC_DURUM, getCevapAlani, getDorsePlakaMetni, getGecisKarariTanimi, getKayitDurumTanimi, getSonucDurumTanimi, isUygunsuzlukDuzeltilebilir } from "../kontrolKaydi";
 import RenkliEtiket from "./RenkliEtiket";
 import KontrolTarihi from "./KontrolTarihi";
 
@@ -115,7 +115,7 @@ const KontrolDetayDrawer = ({ open, kayitId, yenilemeAnahtari, onClose, onUyguns
         <span style={sectionTitleStyle}>{t("aracVeKontrolBilgileri")}</span>
         <div className="grid" style={{ ...cardStyle, padding: "14px 16px", rowGap: "12px", columnGap: "16px", marginBottom: "24px", backgroundColor: "#fafafa" }}>
           <Alan label={t("plaka")}>{kayit?.plaka}</Alan>
-          <Alan label={t("dorse")}>{kayit?.dorsePlaka}</Alan>
+          <Alan label={t("dorse")}>{getDorsePlakaMetni(kayit)}</Alan>
           <Alan label={t("surucu")}>{kayit?.surucuIsim}</Alan>
           <Alan label={t("guncelKm")}>{kayit?.km ? formatNumberWithLocale(kayit.km) : null}</Alan>
           <Alan label={t("yon")}>{getSablonDegerEtiketi(sablon?.kontrolYonu)}</Alan>

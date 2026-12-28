@@ -4,6 +4,7 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { Button, Empty, Modal, Progress, Spin } from "antd";
 import { CheckSquareOutlined, SaveOutlined } from "@ant-design/icons";
 import { t } from "i18next";
+import DorseMultiSelectbox from "../../../../../components/DorseMultiSelectbox";
 import PlakaSelectbox from "../../../../../components/PlakaSelectbox";
 import SurucuSelectbox from "../../../../../components/SurucuSelectbox";
 import NumberInput from "../../../../../components/form/inputs/NumberInput";
@@ -168,9 +169,11 @@ const KontrolFormModal = ({ open, sablonId, kayitId, onClose, onSaved }) => {
                     name1="plaka"
                     isRequired
                     onChange={(_, option) => {
-                      const { surucu, surucuID, km, lokasyon, lokasyonId } = getAracSecimDegerleri(option?.data, sablon);
+                      const { surucu, surucuID, dorse, dorseID, km, lokasyon, lokasyonId } = getAracSecimDegerleri(option?.data, sablon);
                       setValue("surucu", surucu);
                       setValue("surucuID", surucuID);
+                      setValue("dorse", dorse);
+                      setValue("dorseID", dorseID);
                       setValue("km", km);
                       setValue("lokasyon", lokasyon);
                       setValue("lokasyonId", lokasyonId);
@@ -181,7 +184,7 @@ const KontrolFormModal = ({ open, sablonId, kayitId, onClose, onSaved }) => {
                   <SurucuSelectbox name1="surucu" isRequired />
                 </FormField>
                 <FormField span={4} label={t("dorseBagliVarlik")}>
-                  <PlakaSelectbox name1="dorse" />
+                  <DorseMultiSelectbox name1="dorse" />
                 </FormField>
                 <FormField span={4} label={t("guncelKm")} required>
                   <NumberInput name="km" min={0} required />
