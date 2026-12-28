@@ -4,3 +4,6 @@
 export const toNullable = (value) => (value === "" || value === undefined ? null : value);
 
 export const toNullableId = (value) => (value === 0 || value === "" || value === undefined ? null : value);
+
+// Çoklu seçim alanları form içinde her zaman dizidir; API'den null gelen liste boş dizi olarak yazılır
+export const toArray = (value) => (Array.isArray(value) ? value : []);
