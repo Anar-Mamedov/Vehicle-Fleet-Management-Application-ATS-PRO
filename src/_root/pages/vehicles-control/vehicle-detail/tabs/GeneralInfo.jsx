@@ -1,16 +1,15 @@
-import React, { useState } from "react";
+import React from "react";
 import PropTypes from "prop-types";
 import { t } from "i18next";
 import { useFormContext, useWatch } from "react-hook-form";
-import { Button, Modal, Tooltip } from "antd";
+import { Tooltip } from "antd";
 import { ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
-import { LuCalendarClock, LuEllipsis, LuFuel, LuRadar, LuTag, LuUsers } from "react-icons/lu";
+import { LuCalendarClock, LuFuel, LuRadar, LuTag, LuUsers } from "react-icons/lu";
 import NumberInput from "../../../../components/form/inputs/NumberInput";
 import TextInput from "../../../../components/form/inputs/TextInput";
 import CheckboxInput from "../../../../components/form/checkbox/CheckboxInput";
-import YanButonluInput from "../../../../components/form/inputs/YanButonluInput";
 import KodIDSelectbox from "../../../../components/KodIDSelectbox";
-import VehicleList from "./VehiclesList";
+import DorseMultiSelectbox from "../../../../components/DorseMultiSelectbox";
 import KartBolumu from "../../vehicles/components/AracKarti/KartBolumu";
 import AlanGrubu from "../../vehicles/components/AracKarti/AlanGrubu";
 import AlanTemasi from "../../vehicles/components/AracKarti/AlanTemasi";
@@ -46,9 +45,7 @@ const getTuketimIsareti = (gerceklesen, onGorulen, onGorulenMin) => {
 };
 
 const GeneralInfo = ({ mandatoryFields }) => {
-  const { setValue, control } = useFormContext();
-  const [open, setOpen] = useState(false);
-  const [vehicle, setVehicle] = useState(false);
+  const { control } = useFormContext();
   const [gerceklesen, onGorulen, onGorulenMin] = useWatch({ control, name: ["gerceklesen", "onGorulen", "onGorulenMin"] });
 
   const isRequired = (key) => {
@@ -56,23 +53,6 @@ const GeneralInfo = ({ mandatoryFields }) => {
   };
 
   const isAracGrubuRequired = isRequired("aracGrubu") || isRequired("grup");
-
-  const footer = [
-    <Button
-      key="submit"
-      className="btn btn-min primary-btn"
-      onClick={() => {
-        setValue("bagliArac", vehicle[0].plaka);
-        setValue("bagliAracId", vehicle[0].aracId);
-        setOpen(false);
-      }}
-    >
-      {t("ekle")}
-    </Button>,
-    <Button key="back" className="btn btn-min cancel-btn" onClick={() => setOpen(false)}>
-      {t("iptal")}
-    </Button>,
-  ];
 
   const gerceklesenBilgisi = (
     <KucukDeger>
@@ -124,7 +104,7 @@ const GeneralInfo = ({ mandatoryFields }) => {
               <KodIDSelectbox name1="kullanimAmaci" kodID={887} isRequired={false} />
             </FormAlani>
             <FormAlani label={t("bagliArac")}>
-              <YanButonluInput name="bagliArac" buttonIcon={<LuEllipsis />} buttonLabel={t("bagliArac")} onButtonClick={() => setOpen(true)} />
+              <DorseMultiSelectbox name1="bagliArac" />
             </FormAlani>
             <FormAlani label={t("maliyetMerkezi")}>
               <KodIDSelectbox name1="maliyetMerkezi" kodID={930} isRequired={false} />
@@ -183,10 +163,6 @@ const GeneralInfo = ({ mandatoryFields }) => {
           </AlanGrubu>
         </KartBolumu>
       </BolumIzgarasi>
-
-      <Modal title={t("araclar")} open={open} onCancel={() => setOpen(false)} maskClosable={false} footer={footer} width={1200}>
-        <VehicleList setVehicle={setVehicle} open={open} />
-      </Modal>
     </>
   );
 };

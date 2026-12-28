@@ -8,7 +8,7 @@ import PropTypes from "prop-types";
 import { PlakaContext } from "../../../../context/plakaSlice";
 import { GetVehicleByIdService, UpdateVehicleService } from "../../../../api/services/vehicles/vehicles/services";
 import { GetPhotosByRefGroupService } from "../../../../api/services/upload/services";
-import { toNullable, toNullableId } from "../../../../utils/formValueUtils";
+import { toArray, toNullable, toNullableId } from "../../../../utils/formValueUtils";
 import { showApiHataMesaji, showApiSonucMesaji } from "../../../../utils/apiMesajlari";
 import AxiosInstance from "../../../../api/http";
 import Arsivle from "../vehicles/components/ContextMenu/components/Arsivle";
@@ -211,6 +211,8 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
     proje: null,
     projeID: null,
     departmanID: 0,
+    bagliArac: [],
+    bagliAracID: [],
     surucuId: 0,
     yakitTipId: 0,
     uyari: false,
@@ -330,8 +332,8 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
         setValue("guncelKm", res?.data.guncelKm);
         setValue("aracTipID", toNullableId(res?.data.aracTipId));
         setValue("aracTip", toNullable(res?.data.aracTip));
-        setValue("bagliAracId", toNullableId(res?.data.bagliAracId));
-        setValue("bagliArac", toNullable(res?.data.bagliAracPlaka));
+        setValue("bagliAracID", toArray(res?.data.bagliAracIds));
+        setValue("bagliArac", toArray(res?.data.bagliAracPlakalari));
         setValue("hgsNo", res?.data.hgsNo);
         setValue("mulkiyetID", toNullableId(res?.data.aracMulkiyetKodId));
         setValue("mulkiyet", toNullable(res?.data.aracMulkiyet));
@@ -449,7 +451,7 @@ const DetailUpdate = ({ isOpen, onClose, selectedId, onSuccess, onPlakaChange, s
       /* lokasyonId: values.lokasyonId || 0, */
       departmanId: values.departmanID || 0,
       surucuId: values.surucuId || 0,
-      bagliAracId: values.bagliAracId || 0,
+      bagliAracIds: toArray(values.bagliAracID),
       vitesTipiKodId: values.vitesTipiID || 0,
       yedekAnahtarKodId: values.yedekAnahtarID || 0,
       hgsNo: values.hgsNo,
