@@ -13,6 +13,11 @@ export const GetVehiclesForSelectionService = async (diff, setPointId, search, p
   return await http.post(`/Vehicle/GetVehicles?diff=${diff}&setPointId=${setPointId}&parameter=${encodeURIComponent(search)}&type=0&pageSize=${pageSize}`, null);
 };
 
+// Bağlı araç / dorse seçimi: yalnızca dorseler listelenir
+export const GetDependentVehiclePlatesService = async () => {
+  return await http.get(`/Vehicle/GetVehiclePlates?isForDependentEntity=true`);
+};
+
 export const AddVehicleService = async (data) => {
   return await http.post(`Vehicle/AddVehicle`, data);
 };
