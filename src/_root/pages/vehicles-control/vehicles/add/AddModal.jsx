@@ -3,7 +3,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import PropTypes from "prop-types";
 import dayjs from "dayjs";
 import { t } from "i18next";
-import { Alert, Button, ConfigProvider, Modal, Tabs, message } from "antd";
+import { Alert, Button, ConfigProvider, Modal, Tabs } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import { LuSave, LuX } from "react-icons/lu";
 import { AddVehicleService } from "../../../../../api/services/vehicles/vehicles/services";
@@ -38,6 +38,7 @@ import {
 } from "../components/AracKarti/AracKartiStilleri";
 import { CodeItemValidateService } from "../../../../../api/services/code/services";
 import AxiosInstance from "../../../../../api/http";
+import { getApiMesaji, showApiHataMesaji, showApiSonucMesaji } from "../../../../../utils/apiMesajlari";
 
 const ALWAYS_REQUIRED_FIELDS = ["plaka", "aracTip", "lokasyon", "marka", "model", "yakitTip"];
 
@@ -148,6 +149,8 @@ const AddModal = ({ setStatus, onRefresh }) => {
     mulkiyet: "",
     departmanID: null,
     departman: undefined,
+    bagliArac: [],
+    bagliAracID: [],
     surucuId: null,
     yakitTipId: null,
     muayeneTarih: "",
@@ -248,6 +251,7 @@ const AddModal = ({ setStatus, onRefresh }) => {
       lokasyonId: value.lokasyonId || 0,
       departmanId: value.departmanID || 0,
       surucuId: value.surucuId || 0,
+      bagliAracIds: value.bagliAracID,
       aracTipId: value.aracTipID || 0,
       guncelKm: value.guncelKm || 0,
       muayeneTarih: value.muayeneTarih ? dayjs(value.muayeneTarih).format("YYYY-MM-DD") : null,
@@ -273,21 +277,18 @@ const AddModal = ({ setStatus, onRefresh }) => {
 
     try {
       const res = await AddVehicleService(body);
-      if (res?.data.statusCode === 201) {
-        setIsModalOpen(false);
-        onRefresh();
-        reset(defaultValues);
-        setIsValid("normal");
-        setActiveKey("1");
-        message.success(t("aracBasariylaEklendi"));
-      } else {
-        setErrorMessage(res?.data.message || t("islemBasarisiz"));
-        message.error(res?.data.message || t("islemBasarisiz"));
+      if (!showApiSonucMesaji(res)) {
+        setErrorMessage(getApiMesaji(res));
+        return;
       }
+      setIsModalOpen(false);
+      onRefresh();
+      reset(defaultValues);
+      setIsValid("normal");
+      setActiveKey("1");
     } catch (error) {
-      console.error("An error occurred:", error);
-      setErrorMessage(t("sunucuHatasi"));
-      message.error(t("sunucuHatasi"));
+      setErrorMessage(getApiMesaji(error));
+      showApiHataMesaji(error);
     } finally {
       setLoading(false);
     }

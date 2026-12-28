@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { t } from "i18next";
 import { LuCalendarClock, LuTag } from "react-icons/lu";
 import KodIDSelectbox from "../../../../components/KodIDSelectbox";
+import DorseMultiSelectbox from "../../../../components/DorseMultiSelectbox";
 import KartBolumu from "../components/AracKarti/KartBolumu";
 import AlanGrubu from "../components/AracKarti/AlanGrubu";
 import AlanTemasi from "../components/AracKarti/AlanTemasi";
@@ -38,6 +39,9 @@ const GeneralInfo = ({ mandatoryFields }) => {
           </FormAlani>
           <FormAlani label={t("departman")} required={isRequired("departman")}>
             <KodIDSelectbox name1="departman" kodID={200} isRequired={isRequired("departman")} />
+          </FormAlani>
+          <FormAlani label={t("bagliArac")}>
+            <DorseMultiSelectbox name1="bagliArac" />
           </FormAlani>
         </AlanGrubu>
       </KartBolumu>
