@@ -19,6 +19,10 @@ export const LoginUserService = (data) => {
   return http.post("/Auth/Login", data, { skipAuthRefresh: true, withCredentials: true });
 };
 
+export const VerifyMfaCodeService = (data) => {
+  return http.post("/Auth/VerifyMfaCode", data, { skipAuthRefresh: true, withCredentials: true });
+};
+
 export const LogoutUserService = () => {
   return http.post("/Auth/Logout", undefined, { skipAuthRefresh: true, withCredentials: true });
 };
