@@ -1785,5 +1785,12 @@
   "yeniFiltre": "Yeni filtr",
   "baslangicTarihi": "Başlanğıc tarixi",
   "bitisTarihi": "Bitmə tarixi",
-  "kodunTumHaneleriniGiriniz": "Kodun bütün rəqəmlərini daxil edin"
+  "kullaniciAdiVeyaSifreHatali": "İstifadəçi adı və ya şifrə yanlışdır",
+  "dogrulamaKodu": "Təsdiq kodu",
+  "dogrulamaKodunuGirin": "Təsdiq kodunu daxil edin",
+  "dogrulamaKoduEpostaylaGonderildi": "E-poçt ünvanınıza göndərilən 6 rəqəmli kodu daxil edin.",
+  "dogrulamaKoduSuresiDoldu": "Təsdiq kodunun müddəti bitdi. Yeni kod almaq üçün yenidən daxil olun.",
+  "kodunTumHaneleriniGiriniz": "Kodun bütün rəqəmlərini daxil edin",
+  "dogrula": "Təsdiqlə",
+  "girisEkraninaDon": "Giriş ekranına qayıt"
 }

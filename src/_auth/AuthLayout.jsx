@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import "@ant-design/v5-patch-for-react-19";
 import { Link, useNavigate } from "react-router-dom";
 import { t } from "i18next";
@@ -6,23 +6,22 @@ import { Button, Input, message, Spin, Form, Typography, Checkbox, Divider } fro
 import { EyeInvisibleOutlined, EyeTwoTone, UserOutlined, LockOutlined, ArrowRightOutlined } from "@ant-design/icons";
 import { LoginUserService } from "../api/service";
 import { setItemWithExpiration } from "../utils/expireToken";
-import SuccessAlert from "../components/alerts/SuccessAlert";
-import ErrorAlert from "../components/alerts/ErrorAlert";
 import LanguageSelectbox from "../_root/components/lang/LanguageSelectbox.jsx";
 import { useForm } from "antd/lib/form/Form";
 import AxiosInstance from "../api/http.jsx";
 import styled from "styled-components";
 import dayjs from "dayjs";
+import MfaCodeForm from "./MfaCodeForm";
+import { showAuthHataMesaji } from "./authMesaji";
+import { BRAND_COLOR, FOOTER_TEXT_COLOR, linkButtonStyle, MUTED_TEXT_COLOR, primaryButtonStyle, rowStyle, TITLE_COLOR } from "./authStyles";
 
 const { Text, Title } = Typography;
 
-const TITLE_COLOR = "#1F2937";
-const MUTED_TEXT_COLOR = "#6B7280";
-const FOOTER_TEXT_COLOR = "#9CA3AF";
-const BRAND_COLOR = "#1677FF";
+// E-postayla gönderilen doğrulama kodunun geçerlilik süresi
+const MFA_KOD_SURESI_DAKIKA = 5;
+
 const inputStyle = { height: "48px", borderRadius: "8px" };
 const prefixIconStyle = { color: FOOTER_TEXT_COLOR, fontSize: "16px", marginRight: "8px" };
-const rowStyle = { display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" };
 
 const ImageContainer = styled.div`
   background: ${(props) =>
@@ -78,8 +77,7 @@ const FormContainer = styled.div`
 
 const AuthLayout = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const [mfa, setMfa] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [clientLogo, setClientLogo] = useState(null);
   const [backgroundImage, setBackgroundImage] = useState(null);
@@ -160,28 +158,52 @@ const AuthLayout = () => {
 
   const companyKey = localStorage.getItem("companyKey");
 
+  const oturumuBaslat = (kullanici, remember) => {
+    setItemWithExpiration("token", true, 24, kullanici.siraNo, remember);
+    navigate("/");
+  };
+
+  const handleMfaKapat = useCallback(() => setMfa(null), []);
+
+  const handleMfaSuresiDoldu = useCallback(() => {
+    setMfa(null);
+    message.warning(t("dogrulamaKoduSuresiDoldu"));
+  }, []);
+
   const onSubmit = async (data) => {
     setIsLoading(true);
     const body = {
-      KULLANICIKOD: data.username,
-      SIFRE: data.password,
       firmaSifre: companyKey,
+      kullaniciKod: data.username,
+      sifre: data.password,
     };
 
     try {
       const response = await LoginUserService(body);
-      if (response?.data?.siraNo === 0) {
-        message.error("Kullanıcı adı veya şifre hatalıdır.");
+      const kullanici = response?.data;
+      const basarili = kullanici?.status !== false;
+
+      if (basarili && kullanici?.siraNo > 0) {
+        oturumuBaslat(kullanici, data.remember);
         return;
       }
 
-      if (response?.status >= 200 && response?.status < 300) {
-        setIsSuccess(true);
-        setItemWithExpiration("token", true, 24, response?.data?.siraNo, data.remember);
-        navigate("/");
+      // siraNo yerine kullaniciId geldiyse doğrulama kodu e-postayla gönderilmiştir
+      if (basarili && kullanici?.kullaniciId > 0) {
+        setMfa({
+          firmaSifre: companyKey,
+          kullaniciId: kullanici.kullaniciId,
+          remember: data.remember,
+          bitisZamani: dayjs().add(MFA_KOD_SURESI_DAKIKA, "minute").valueOf(),
+        });
+        return;
       }
-    } catch {
-      setIsError(true);
+
+      showAuthHataMesaji(response, t("kullaniciAdiVeyaSifreHatali"));
+    } catch (error) {
+      // Sunucuya ulaşılamadıysa ya da sunucu hata verdiyse bilgiler hatalı denmez
+      const girisReddedildi = error.response?.status < 500;
+      showAuthHataMesaji(error, girisReddedildi ? t("kullaniciAdiVeyaSifreHatali") : undefined);
     } finally {
       setIsLoading(false);
     }
@@ -210,81 +232,87 @@ const AuthLayout = () => {
 
         <div style={{ width: "100%", marginBottom: "28px" }}>
           <Title level={3} style={{ margin: 0, fontSize: "28px", fontWeight: 700, color: TITLE_COLOR }}>
-            {t("hesabinizaGirisYapin")}
+            {mfa ? t("dogrulamaKodunuGirin") : t("hesabinizaGirisYapin")}
           </Title>
           <Text style={{ display: "block", marginTop: "10px", fontSize: "15px", lineHeight: 1.5, color: MUTED_TEXT_COLOR }}>
-            {t("kurumsalFiloVeOperasyonYonetiminizeGuvenleDevamEdebilirsiniz")}
+            {mfa ? t("dogrulamaKoduEpostaylaGonderildi") : t("kurumsalFiloVeOperasyonYonetiminizeGuvenleDevamEdebilirsiniz")}
           </Text>
         </div>
 
-        <Form
-          form={form}
-          name="basic"
-          layout="vertical"
-          requiredMark={false}
-          style={{ width: "100%" }}
-          initialValues={{
-            remember: true,
-          }}
-          onFinish={onFinish}
-          onFinishFailed={onFinishFailed}
-          autoComplete="off"
-        >
-          <Form.Item
-            label={t("kullaniciAdi")}
-            name="username"
-            rules={[
-              {
-                required: true,
-                message: t("lutfenKullaniciKodunuzuGiriniz"),
-              },
-            ]}
-          >
-            <Input placeholder={t("kullaniciAdi")} prefix={<UserOutlined style={prefixIconStyle} />} style={inputStyle} />
-          </Form.Item>
-
-          <Form.Item
-            label={t("sifre")}
-            name="password"
-            rules={[
-              {
-                required: true,
-                message: t("lutfenSifreniziGiriniz"),
-              },
-            ]}
-          >
-            <Input.Password placeholder={t("sifre")} prefix={<LockOutlined style={prefixIconStyle} />} style={inputStyle} />
-          </Form.Item>
-
-          <div style={{ ...rowStyle, marginBottom: "24px" }}>
-            <Form.Item name="remember" valuePropName="checked" label={null} style={{ marginBottom: "0px" }}>
-              <Checkbox>{t("beniHatirla")}</Checkbox>
-            </Form.Item>
-            <Button type="link" style={{ padding: "0px", height: "auto", fontSize: "13px" }} onClick={handleForgotPassword}>
-              {t("forgotPassword")}
-            </Button>
-          </div>
-
-          <Form.Item label={null} style={{ marginBottom: "0px" }}>
-            <Button
-              loading={isLoading}
-              type="primary"
-              htmlType="submit"
-              icon={<ArrowRightOutlined />}
-              iconPosition="end"
-              style={{ width: "100%", height: "52px", borderRadius: "10px", fontSize: "16px", fontWeight: 500 }}
+        {mfa ? (
+          <MfaCodeForm
+            firmaSifre={mfa.firmaSifre}
+            kullaniciId={mfa.kullaniciId}
+            bitisZamani={mfa.bitisZamani}
+            onDogrulandi={(kullanici) => oturumuBaslat(kullanici, mfa.remember)}
+            onSuresiDoldu={handleMfaSuresiDoldu}
+            onGeriDon={handleMfaKapat}
+          />
+        ) : (
+          <>
+            <Form
+              form={form}
+              name="basic"
+              layout="vertical"
+              requiredMark={false}
+              style={{ width: "100%" }}
+              initialValues={{
+                remember: true,
+              }}
+              onFinish={onFinish}
+              onFinishFailed={onFinishFailed}
+              autoComplete="off"
             >
-              {t("girisYap")}
-            </Button>
-          </Form.Item>
-        </Form>
+              <Form.Item
+                label={t("kullaniciAdi")}
+                name="username"
+                rules={[
+                  {
+                    required: true,
+                    message: t("lutfenKullaniciKodunuzuGiriniz"),
+                  },
+                ]}
+              >
+                <Input placeholder={t("kullaniciAdi")} prefix={<UserOutlined style={prefixIconStyle} />} style={inputStyle} />
+              </Form.Item>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginTop: "20px" }}>
-          <Text style={{ fontSize: "13px", color: MUTED_TEXT_COLOR }}>{t("lisansAnahtarinizMiDegisti")}</Text>
-          <Button type="link" style={{ padding: "0px", height: "auto", fontSize: "13px" }} onClick={handleChangeCompanyKey}>
-            {t("anahtariDegistir")}
-          </Button>
-        </div>
+              <Form.Item
+                label={t("sifre")}
+                name="password"
+                rules={[
+                  {
+                    required: true,
+                    message: t("lutfenSifreniziGiriniz"),
+                  },
+                ]}
+              >
+                <Input.Password placeholder={t("sifre")} prefix={<LockOutlined style={prefixIconStyle} />} style={inputStyle} />
+              </Form.Item>
+
+              <div style={{ ...rowStyle, marginBottom: "24px" }}>
+                <Form.Item name="remember" valuePropName="checked" label={null} style={{ marginBottom: "0px" }}>
+                  <Checkbox>{t("beniHatirla")}</Checkbox>
+                </Form.Item>
+                <Button type="link" style={linkButtonStyle} onClick={handleForgotPassword}>
+                  {t("forgotPassword")}
+                </Button>
+              </div>
+
+              <Form.Item label={null} style={{ marginBottom: "0px" }}>
+                <Button loading={isLoading} type="primary" htmlType="submit" icon={<ArrowRightOutlined />} iconPosition="end" style={primaryButtonStyle}>
+                  {t("girisYap")}
+                </Button>
+              </Form.Item>
+            </Form>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginTop: "20px" }}>
+              <Text style={{ fontSize: "13px", color: MUTED_TEXT_COLOR }}>{t("lisansAnahtarinizMiDegisti")}</Text>
+              <Button type="link" style={linkButtonStyle} onClick={handleChangeCompanyKey}>
+                {t("anahtariDegistir")}
+              </Button>
+            </div>
+          </>
+        )}
 
         {clientLogo ? (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: "20px" }}>

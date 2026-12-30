@@ -1377,5 +1377,13 @@
   "yeniFiltre": "Новый фильтр",
   "baslangicTarihi": "Дата начала",
   "bitisTarihi": "Дата окончания",
-  "kodunTumHaneleriniGiriniz": "Введите все цифры кода"
+  "kullaniciAdiVeyaSifreHatali": "Неверное имя пользователя или пароль",
+  "dogrulamaKodu": "Код подтверждения",
+  "dogrulamaKodunuGirin": "Введите код подтверждения",
+  "dogrulamaKoduEpostaylaGonderildi": "Введите 6-значный код, отправленный на вашу электронную почту.",
+  "dogrulamaKoduSuresiDoldu": "Срок действия кода подтверждения истёк. Войдите снова, чтобы получить новый код.",
+  "kodunTumHaneleriniGiriniz": "Введите все цифры кода",
+  "dogrula": "Подтвердить",
+  "girisEkraninaDon": "Вернуться ко входу",
+  "kalanSure": "Оставшееся время"
 }

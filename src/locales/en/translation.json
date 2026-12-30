@@ -2203,5 +2203,12 @@
   "servisTanimiSeciniz": "Select a service definition",
   "harcamaTuru": "Expense Type",
   "baslangicTarihi": "Start Date",
-  "kodunTumHaneleriniGiriniz": "Enter all digits of the code"
+  "kullaniciAdiVeyaSifreHatali": "Incorrect username or password",
+  "dogrulamaKodu": "Verification Code",
+  "dogrulamaKodunuGirin": "Enter Verification Code",
+  "dogrulamaKoduEpostaylaGonderildi": "Enter the 6-digit code sent to your email address.",
+  "dogrulamaKoduSuresiDoldu": "The verification code has expired. Log in again to get a new code.",
+  "kodunTumHaneleriniGiriniz": "Enter all digits of the code",
+  "dogrula": "Verify",
+  "girisEkraninaDon": "Back to Login"
 }

@@ -2418,5 +2418,12 @@
   "kademeyeAktar": "Kademeye Aktar",
   "servisTanimiSeciniz": "Servis tanımı seçiniz",
   "harcamaTuru": "Harcama Türü",
-  "kodunTumHaneleriniGiriniz": "Kodun tüm hanelerini giriniz"
+  "kullaniciAdiVeyaSifreHatali": "Kullanıcı adı veya şifre hatalı",
+  "dogrulamaKodu": "Doğrulama Kodu",
+  "dogrulamaKodunuGirin": "Doğrulama Kodunu Girin",
+  "dogrulamaKoduEpostaylaGonderildi": "E-posta adresinize gönderilen 6 haneli kodu girin.",
+  "dogrulamaKoduSuresiDoldu": "Doğrulama kodunun süresi doldu. Yeni kod almak için tekrar giriş yapın.",
+  "kodunTumHaneleriniGiriniz": "Kodun tüm hanelerini giriniz",
+  "dogrula": "Doğrula",
+  "girisEkraninaDon": "Giriş Ekranına Dön"
 }
