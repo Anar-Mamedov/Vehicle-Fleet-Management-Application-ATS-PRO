@@ -1376,5 +1376,6 @@
   "filtreEkle": "Добавить фильтр",
   "yeniFiltre": "Новый фильтр",
   "baslangicTarihi": "Дата начала",
-  "bitisTarihi": "Дата окончания"
+  "bitisTarihi": "Дата окончания",
+  "kodunTumHaneleriniGiriniz": "Введите все цифры кода"
 }

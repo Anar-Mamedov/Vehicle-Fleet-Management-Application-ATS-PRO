@@ -2202,5 +2202,6 @@
   "kademeyeAktar": "Transfer to Workshop",
   "servisTanimiSeciniz": "Select a service definition",
   "harcamaTuru": "Expense Type",
-  "baslangicTarihi": "Start Date"
+  "baslangicTarihi": "Start Date",
+  "kodunTumHaneleriniGiriniz": "Enter all digits of the code"
 }
